@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom';
 import {
   ADDRESS, BATCHES, CLASSES, CREDITS, EVENTS, FOCUS, FOUNDER, GALLERY, IMAGES, LOGO, PHONE_DISPLAY, SOCIAL, STUDIO, TEL, TRIAL_MSG, WHY, WINS, waLink,
 } from './data';
+import { CountUp, Cursor, Deck, Letters, Magnetic, Spectrum, Tilt, Words, useTapeSpeed } from './fx';
 
 /* ---------- small pieces ---------- */
 
@@ -19,6 +20,7 @@ function Backdrop() {
       <span className="beam" style={{ left: '2%' }} />
       <span className="beam" style={{ right: '0%', animationDelay: '-9s', animationDirection: 'alternate-reverse' }} />
       <span className="floor" />
+      <span className="grain" />
     </div>
   );
 }
@@ -29,7 +31,7 @@ function Section({ id, title, intro, children, className = '' }: { id: string; t
       <div className="mx-auto max-w-6xl px-4 py-20 md:px-8 md:py-28">
         <span aria-hidden className="rv rule mb-10 block h-px bg-white/20 md:mb-14" />
         <div className="rv mb-10 md:mb-14">
-          <h2 id={`${id}-h`} className="text-[2.6rem] md:text-6xl">{title}</h2>
+          <h2 id={`${id}-h`} className="text-[2.6rem] md:text-6xl">{typeof title === 'string' ? <Words text={title} /> : title}</h2>
           {intro && <p className="mt-4 max-w-2xl text-lg text-mute">{intro}</p>}
         </div>
         {children}
@@ -161,7 +163,7 @@ function Nav() {
         </ul>
         <div className="flex items-center gap-2">
           <ThemeToggle />
-          <a href="#trial" className={`${btnRed} min-h-11 px-5 py-2 text-[15px]`}><span className="sm:hidden">Book trial</span><span className="hidden sm:inline">Book a trial class</span></a>
+          <Magnetic strength={0.2}><a href="#trial" className={`${btnRed} min-h-11 px-5 py-2 text-[15px]`}><span className="sm:hidden">Book trial</span><span className="hidden sm:inline">Book a trial class</span></a></Magnetic>
           <button type="button" onClick={() => setMenu((m) => !m)} aria-expanded={menu} aria-controls="mnav" aria-label={menu ? 'Close menu' : 'Open menu'}
             className="grid size-11 place-items-center rounded-lg border border-white/20 transition-colors hover:border-white lg:hidden">
             <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>{menu ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}</svg>
@@ -182,18 +184,18 @@ function Nav() {
 
 /** A TV lower-third: the three results a parent should see first. */
 function Scoreboard() {
-  const cells = [
-    ['Runner-up', 'Dance Karnataka Dance, Season 8'],
-    ['3 times', 'National winners, 2024 to 2026'],
-    ['4 shows', 'DKD, Dhee, Dance Warriors, DJD'],
+  const cells: [ReactNode, string, string][] = [
+    ['Runner-up', 'Dance Karnataka Dance, Season 8', 'a'],
+    [<><CountUp to={3} /> times</>, 'National winners, 2024 to 2026', 'b'],
+    [<><CountUp to={4} /> shows</>, 'DKD, Dhee, Dance Warriors, DJD', 'c'],
   ];
   return (
-    <a href="#wins" className="enter group mt-10 block border-t border-white/15" style={{ animationDelay: '.55s' }}>
+    <a href="#wins" className="enter group block border-t border-white/15" style={{ animationDelay: '.55s' }}>
       <dl className="grid sm:grid-cols-3 sm:divide-x sm:divide-white/15">
-        {cells.map(([big, small]) => (
-          <div key={big} className="flex items-baseline justify-between gap-4 border-b border-white/15 py-3 sm:block sm:border-b-0 sm:py-5 sm:pl-5 sm:first:pl-0">
+        {cells.map(([big, small, k]) => (
+          <div key={k} className="flex items-baseline justify-between gap-4 border-b border-white/15 py-3 sm:block sm:border-b-0 sm:py-5 sm:pl-5 sm:first:pl-0">
             <dt className="shrink-0 whitespace-nowrap font-display text-2xl uppercase leading-none sm:text-3xl">{big}</dt>
-            <dd className="text-right text-sm text-mute sm:mt-2 sm:text-left">{small}</dd>
+            <dd className="text-balance text-right text-sm text-mute sm:mt-2 sm:text-left">{small}</dd>
           </div>
         ))}
       </dl>
@@ -204,61 +206,71 @@ function Scoreboard() {
 
 function Hero() {
   const ref = useRef<HTMLElement>(null);
-  const fig = useRef<HTMLElement>(null);
-  const paintFig = useRef(() => {
-    const h = ref.current?.offsetHeight ?? 1;
-    if (!still() && scrollY < h) fig.current?.style.setProperty('transform', `translateY(${(scrollY / h) * 80}px)`);
-  }).current;
-  useScrollFrame(paintFig);
   const spot = (e: { clientX: number; clientY: number }) => {
     const r = ref.current?.getBoundingClientRect(); if (!r) return;
     ref.current!.style.setProperty('--mx', `${e.clientX - r.left}px`); ref.current!.style.setProperty('--my', `${e.clientY - r.top}px`);
   };
+  const deck = [
+    { ...IMAGES.hero, caption: <><span className="font-semibold">New studio now open</span><span className="text-white/70"> on Kembathalli Main Road</span></> },
+    { ...IMAGES.stage, caption: <><span className="font-semibold">On stage</span><span className="text-white/70"> with the DBeats team</span></> },
+    { ...IMAGES.celebration, caption: <><span className="font-semibold">Studio celebrations</span><span className="text-white/70"> with students and families</span></> },
+  ];
   return (
-    <section id="top" ref={ref} onPointerMove={(e) => e.pointerType === 'mouse' && !still() && spot(e)} className="relative overflow-hidden pb-16 pt-28 md:pb-24 md:pt-36">
+    <section id="top" ref={ref} onPointerMove={(e) => e.pointerType === 'mouse' && !still() && spot(e)} className="relative overflow-hidden pt-28 md:pt-32">
       <div aria-hidden className="cursor-spot pointer-events-none absolute inset-0" />
-      <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 md:grid-cols-[1.15fr_1fr] md:px-8">
-        <div>
-          <p className="enter text-base text-mute">Dance classes in Gottigere, Bengaluru, since {STUDIO.founded}</p>
-          <h1 className="enter mt-4 text-[3.6rem] sm:text-7xl md:text-[4.1rem] lg:text-[6rem]" style={{ animationDelay: '.1s' }}>
-            {STUDIO.tagline[0]}<br /><span className="text-mute">{STUDIO.tagline[1]}</span>
+      <div className="relative mx-auto max-w-6xl px-4 md:px-8">
+        <p className="enter flex items-center gap-3 text-base text-mute"><Eq className="text-red-hi" />Dance classes in Gottigere, Bengaluru, since {STUDIO.founded}</p>
+        {/* Headline sized to the container width so both lines run edge to edge */}
+        <div className="[container-type:inline-size]">
+          <h1 className="mt-5 text-[18.4cqw] leading-[.84] tracking-[-.005em]">
+            <Letters text={STUDIO.tagline[0]} delay={0.15} />
+            <span className="block text-mute"><Letters text={STUDIO.tagline[1]} delay={0.55} /></span>
           </h1>
-          <p className="enter mt-6 max-w-lg text-lg text-mute" style={{ animationDelay: '.25s' }}>
-            <span className="font-semibold text-white">{STUDIO.motto}</span> Evening classes for kids, teens and adults, taught by {STUDIO.founder}, whose students have reached the finals of Dance Karnataka Dance twice.
-          </p>
-          <div className="enter mt-8 flex flex-col gap-3 sm:flex-row" style={{ animationDelay: '.4s' }}>
-            <a href="#trial" className={btnRed}><WaIcon className="size-5" /> Book a trial class</a>
-            <a href={TEL} className={btnLine}>Call the studio</a>
-          </div>
-          <Scoreboard />
         </div>
-        <div className="enter relative mx-auto w-full max-w-md md:max-w-none" style={{ animationDelay: '.3s' }}>
-          <figure ref={fig} className="relative overflow-hidden rounded-lg will-change-transform">
-            <img src={IMAGES.hero.src} alt={IMAGES.hero.alt} fetchPriority="high" className="aspect-[4/4.4] w-full object-cover" />
-            <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent p-5 pt-16 text-sm">
-              <span className="font-semibold">New studio now open</span><span className="text-white/70"> on Kembathalli Main Road</span>
-            </figcaption>
-          </figure>
+        <div className="mt-12 grid items-center gap-14 md:grid-cols-[1fr_0.9fr] md:gap-16">
+          <div>
+            <p className="enter max-w-md text-lg text-mute" style={{ animationDelay: '.9s' }}>
+              <span className="font-semibold text-white">{STUDIO.motto}</span> Evening classes for kids, teens and adults, taught by {STUDIO.founder}, whose students have reached the finals of Dance Karnataka Dance twice.
+            </p>
+            <div className="enter mt-8 flex flex-col gap-3 sm:flex-row" style={{ animationDelay: '1s' }}>
+              <Magnetic><a href="#trial" className={`${btnRed} w-full sm:w-auto`}><WaIcon className="size-5" /> Book a trial class</a></Magnetic>
+              <Magnetic><a href={TEL} className={`${btnLine} w-full sm:w-auto`}>Call the studio</a></Magnetic>
+            </div>
+            <div className="mt-12"><Scoreboard /></div>
+          </div>
+          <div className="enter pb-10" style={{ animationDelay: '.7s' }}><Deck photos={deck} /></div>
         </div>
       </div>
+      <div className="enter mt-14" style={{ animationDelay: '1.1s' }}><Spectrum /></div>
     </section>
   );
 }
 
 /* ---------- Credits strip ---------- */
 
-function Marquee() {
+function Tape({ dir, className }: { dir: 'l' | 'r'; className: string }) {
   return (
-    <div className="marquee-wrap overflow-hidden border-y border-white/12 py-5">
-      <div className="marquee flex w-max">
+    <div className={`tape overflow-hidden py-4 ${className}`}>
+      <div className={`marquee flex w-max ${dir === 'r' ? 'reverse' : ''}`}>
         {[0, 1].map((k) => (
-          <ul key={k} className="flex shrink-0 items-center" aria-hidden={k === 1}>
+          <ul key={k} className="flex shrink-0 items-center" aria-hidden={dir === 'r' || k === 1}>
             {[...CREDITS, 'Think Dance – Think DBeats'].map((c) => (
-              <li key={c} className="flex items-center gap-6 px-3 font-display text-2xl uppercase tracking-wide md:text-3xl">{c}<span aria-hidden className="text-sm text-white/30">✦</span></li>
+              <li key={c} className="flex items-center gap-6 px-3 font-display text-2xl uppercase tracking-wide md:text-3xl">{c}<span aria-hidden className="text-sm opacity-40">✦</span></li>
             ))}
           </ul>
         ))}
       </div>
+    </div>
+  );
+}
+
+/** Two credit tapes crossing like stage tape on a dance floor; scrolling speeds them up. */
+function Marquee() {
+  useTapeSpeed();
+  return (
+    <div className="relative overflow-hidden py-10 md:py-14">
+      <Tape dir="r" className="absolute inset-x-[-5%] top-1/2 -translate-y-1/2 rotate-[3deg] border-y border-white/15 text-white/40" />
+      <Tape dir="l" className="relative -mx-[5%] -rotate-[2deg] bg-white text-black shadow-[0_20px_40px_-20px_rgb(0_0_0/.8)]" />
     </div>
   );
 }
@@ -271,14 +283,14 @@ function Wins() {
     <Section id="wins" title="Our dancers on TV and national stages" intro="Every credit here comes from the studio’s own record. This is what your child’s teacher has already done.">
       <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr]">
         {/* The headline result, under its own spotlight */}
-        <article className="rv spot relative overflow-hidden rounded-xl border border-white/15">
+        <Tilt className="rv rounded-xl"><article className="spot relative overflow-hidden rounded-xl border border-white/15">
           <img src={IMAGES.tvSet.src} alt={IMAGES.tvSet.alt} loading="lazy" className="aspect-[4/3] w-full object-cover object-top" />
           <div className="p-6 md:p-8">
             <p className="flex items-center gap-3"><span className="onair"><i />On air</span><span className="text-mute">{top.show}, {top.detail}</span></p>
             <h3 className="mt-3 font-display text-6xl uppercase md:text-8xl">{top.result}</h3>
             <p className="mt-3 max-w-md text-mute">DBeats dancers finished second in Season 8, one season after reaching the Season 7 finals.</p>
           </div>
-        </article>
+        </article></Tilt>
 
         {/* The rest, as a broadcast credits roll */}
         <ul className="rv stagger divide-y divide-line self-start border-y border-line">
@@ -635,7 +647,7 @@ function Footer() {
           <a href={SOCIAL.founder} target="_blank" rel="noopener" className="mt-2 flex items-center gap-2 text-mute hover:text-white"><IgIcon className="size-4" /> {SOCIAL.founderHandle} (founder)</a>
         </div>
       </div>
-      <p aria-hidden className="mx-auto mt-14 max-w-6xl select-none overflow-hidden px-4 font-display text-[23vw] uppercase leading-[.8] tracking-tight text-white/[0.08] md:px-8 lg:text-[15.5rem]">DBeats</p>
+      <svg aria-hidden viewBox="0 0 1000 205" className="mx-auto mt-14 block w-full max-w-6xl px-4 text-white/[0.07] md:px-8"><text x="0" y="200" textLength="1000" lengthAdjust="spacingAndGlyphs" fill="currentColor" style={{ font: '400 262px Anton, Impact, sans-serif' }}>DBEATS</text></svg>
       <p className="mx-auto max-w-6xl border-t border-line px-4 pt-6 text-sm text-mute md:px-8">© {new Date().getFullYear()} DBeats Dance Studio. Demo preview prepared by Bipin.</p>
     </footer>
   );
@@ -656,6 +668,7 @@ export default function App() {
     <>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-black">Skip to content</a>
       <Backdrop />
+      <Cursor />
       <Nav />
       <main id="main" tabIndex={-1} className="outline-none">
         <Hero />
