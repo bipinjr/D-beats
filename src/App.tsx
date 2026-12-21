@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent as RKE, type MouseEvent as RME, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
-import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
 import {
   ADDRESS, BATCHES, CLASSES, CREDITS, EVENTS, FOCUS, FOUNDER, GALLERY, IMAGES, LOGO, PHONE_DISPLAY, SOCIAL, STUDIO, TEL, TRIAL_MSG, WHY, WINS, waLink,
 } from './data';
@@ -63,6 +62,18 @@ const Icon = ({ name }: { name: string }) => (
   <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{ICONS[name]}</svg>
 );
 
+/** Runs fn on every scroll frame (once per animation frame), and once at start. */
+function useScrollFrame(fn: () => void) {
+  useEffect(() => {
+    let queued = false;
+    const tick = () => { queued = false; fn(); };
+    const on = () => { if (!queued) { queued = true; requestAnimationFrame(tick); } };
+    fn(); addEventListener('scroll', on, { passive: true }); addEventListener('resize', on);
+    return () => { removeEventListener('scroll', on); removeEventListener('resize', on); };
+  }, [fn]);
+}
+const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 /* ---------- Theme toggle ---------- */
 
 type Theme = 'dark' | 'light';
@@ -124,8 +135,9 @@ function Nav() {
     addEventListener('keydown', esc);
     return () => removeEventListener('keydown', esc);
   }, [menu]);
-  const { scrollYProgress } = useScroll();
-  const progress = useSpring(scrollYProgress, { stiffness: 200, damping: 30 });
+  const bar = useRef<HTMLDivElement>(null);
+  const paintBar = useRef(() => { const max = document.documentElement.scrollHeight - innerHeight; bar.current?.style.setProperty('transform', `scaleX(${max > 0 ? scrollY / max : 0})`); }).current;
+  useScrollFrame(paintBar);
   useEffect(() => {
     let last = scrollY;
     const on = () => {
@@ -161,7 +173,7 @@ function Nav() {
           {NAV.map(([l, h]) => <li key={h}><a href={h} onClick={() => setMenu(false)} className="block border-b border-line py-3.5 text-lg transition-colors hover:text-mute">{l}</a></li>)}
         </ul>
       )}
-      <motion.div className="h-px origin-left bg-white/60" style={{ scaleX: progress }} />
+      <div ref={bar} className="h-px origin-left scale-x-0 bg-white/60" />
     </header>
   );
 }
@@ -192,15 +204,18 @@ function Scoreboard() {
 
 function Hero() {
   const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
-  const still = useReducedMotion();
+  const fig = useRef<HTMLElement>(null);
+  const paintFig = useRef(() => {
+    const h = ref.current?.offsetHeight ?? 1;
+    if (!still() && scrollY < h) fig.current?.style.setProperty('transform', `translateY(${(scrollY / h) * 80}px)`);
+  }).current;
+  useScrollFrame(paintFig);
   const spot = (e: { clientX: number; clientY: number }) => {
     const r = ref.current?.getBoundingClientRect(); if (!r) return;
     ref.current!.style.setProperty('--mx', `${e.clientX - r.left}px`); ref.current!.style.setProperty('--my', `${e.clientY - r.top}px`);
   };
-  const y = useTransform(scrollYProgress, [0, 1], [0, still ? 0 : 80]);
   return (
-    <section id="top" ref={ref} onPointerMove={(e) => e.pointerType === 'mouse' && !still && spot(e)} className="relative overflow-hidden pb-16 pt-28 md:pb-24 md:pt-36">
+    <section id="top" ref={ref} onPointerMove={(e) => e.pointerType === 'mouse' && !still() && spot(e)} className="relative overflow-hidden pb-16 pt-28 md:pb-24 md:pt-36">
       <div aria-hidden className="cursor-spot pointer-events-none absolute inset-0" />
       <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 md:grid-cols-[1.15fr_1fr] md:px-8">
         <div>
@@ -218,12 +233,12 @@ function Hero() {
           <Scoreboard />
         </div>
         <div className="enter relative mx-auto w-full max-w-md md:max-w-none" style={{ animationDelay: '.3s' }}>
-          <motion.figure style={{ y }} className="relative overflow-hidden rounded-lg">
+          <figure ref={fig} className="relative overflow-hidden rounded-lg will-change-transform">
             <img src={IMAGES.hero.src} alt={IMAGES.hero.alt} fetchPriority="high" className="aspect-[4/4.4] w-full object-cover" />
             <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent p-5 pt-16 text-sm">
               <span className="font-semibold">New studio now open</span><span className="text-white/70"> on Kembathalli Main Road</span>
             </figcaption>
-          </motion.figure>
+          </figure>
         </div>
       </div>
     </section>
