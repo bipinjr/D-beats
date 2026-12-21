@@ -48,9 +48,9 @@ const IgIcon = ({ className = '' }) => (
   <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" fill="currentColor" /></svg>
 );
 
-const btnRed = 'inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-red px-6 py-3 font-semibold text-white transition-colors hover:bg-red-hi active:scale-[.98]';
-const btnWhite = 'inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-white px-6 py-3 font-semibold text-black transition-colors hover:bg-white/85 active:scale-[.98]';
-const btnLine = 'inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/30 px-6 py-3 font-semibold text-white transition-colors hover:border-white active:scale-[.98]';
+const btnRed = 'inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-red px-6 py-3 font-semibold text-white transition-[background-color,box-shadow,translate,scale] duration-300 hover:shadow-[0_12px_32px_-12px_rgb(232_28_36/.8)] hover:-translate-y-0.5 hover:bg-red-hi active:translate-y-0 active:scale-[.98]';
+const btnWhite = 'inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-white px-6 py-3 font-semibold text-black transition-[background-color,translate,scale] duration-300 hover:-translate-y-0.5 hover:bg-white/85 active:translate-y-0 active:scale-[.98]';
+const btnLine = 'inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/30 px-6 py-3 font-semibold text-white transition-[border-color,background-color,translate,scale] duration-300 hover:-translate-y-0.5 hover:border-white hover:bg-white/[0.04] active:translate-y-0 active:scale-[.98]';
 const link = 'inline-flex items-center gap-2 font-semibold text-white underline decoration-white/30 underline-offset-4 transition-colors hover:decoration-white';
 
 const ICONS: Record<string, ReactNode> = {
@@ -110,6 +110,7 @@ const NAV = [['Wins', '#wins'], ['Why DBeats', '#why'], ['About', '#about'], ['C
 
 function Nav() {
   const [solid, setSolid] = useState(false);
+  const [hide, setHide] = useState(false);
   const [menu, setMenu] = useState(false);
   const [active, setActive] = useState('');
   useEffect(() => {
@@ -126,19 +127,25 @@ function Nav() {
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 200, damping: 30 });
   useEffect(() => {
-    const on = () => setSolid(scrollY > 20);
+    let last = scrollY;
+    const on = () => {
+      setSolid(scrollY > 20);
+      const dy = scrollY - last;
+      if (scrollY < 500) setHide(false); else if (Math.abs(dy) > 6) setHide(dy > 0); // ignore tiny jitters
+      if (Math.abs(dy) > 6 || scrollY < 500) last = scrollY;
+    };
     on(); addEventListener('scroll', on, { passive: true });
     return () => removeEventListener('scroll', on);
   }, []);
   return (
-    <header className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${solid || menu ? 'border-b border-line bg-black' : ''}`}>
+    <header className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,translate] duration-500 ease-[cubic-bezier(.16,1,.3,1)] ${solid || menu ? 'border-b border-line bg-black' : 'border-b border-transparent'}`} style={{ translate: hide && !menu ? '0 -100%' : '0 0' }}>
       <nav aria-label="Main" className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 md:px-8">
         <a href="#top" className="flex items-center gap-3" aria-label="DBeats Dance Studio, back to top">
           <img src={LOGO} alt="" width={44} height={44} className="size-11 rounded-full ring-1 ring-white/15" />
           <span className="hidden font-display text-xl uppercase tracking-wide sm:block">DBeats <span className="text-mute">Dance Studio</span></span>
         </a>
         <ul className="hidden items-center gap-6 text-[15px] text-mute lg:flex">
-          {NAV.map(([l, h]) => <li key={h}><a href={h} aria-current={active === h ? 'true' : undefined} className={`transition-colors hover:text-white ${active === h ? 'text-white' : ''}`}>{l}</a></li>)}
+          {NAV.map(([l, h]) => <li key={h}><a href={h} aria-current={active === h ? 'true' : undefined} className={`relative transition-colors duration-300 after:absolute after:inset-x-0 after:-bottom-1 after:h-px after:origin-left after:bg-current after:transition-transform after:duration-500 after:ease-[cubic-bezier(.16,1,.3,1)] hover:text-white hover:after:scale-x-100 ${active === h ? 'text-white after:scale-x-100' : 'after:scale-x-0'}`}>{l}</a></li>)}
         </ul>
         <div className="flex items-center gap-2">
           <ThemeToggle />
@@ -259,7 +266,7 @@ function Wins() {
         </article>
 
         {/* The rest, as a broadcast credits roll */}
-        <ul className="rv divide-y divide-line self-start border-y border-line">
+        <ul className="rv stagger divide-y divide-line self-start border-y border-line">
           {rest.map((w) => (
             <li key={w.show + w.detail} className="flex items-center justify-between gap-4 px-2 py-5 transition-colors hover:bg-white/[0.04]">
               <div>
@@ -307,7 +314,7 @@ function Why() {
             ))}
           </ul>
           <h3 className="rv mt-14 text-xl text-mute">What your child learns</h3>
-          <dl className="rv mt-4 grid gap-x-8 gap-y-6 sm:grid-cols-2">
+          <dl className="rv stagger mt-4 grid gap-x-8 gap-y-6 sm:grid-cols-2">
             {FOCUS.map((f) => (
               <div key={f.title} className="border-l-2 border-white/25 pl-4">
                 <dt className="text-lg font-semibold">{f.title}</dt>
@@ -435,6 +442,8 @@ function Gallery() {
   useEffect(() => {
     if (open !== null) { if (!dlg.current?.open) dlg.current?.showModal(); } else dlg.current?.close();
     document.documentElement.style.overflow = open !== null ? 'hidden' : '';
+    const lenis = (window as unknown as { lenis?: { stop(): void; start(): void } }).lenis;
+    if (open !== null) lenis?.stop(); else lenis?.start();
   }, [open]);
   const step = (d: number) => setOpen((o) => (o === null ? o : (o + d + GALLERY.length) % GALLERY.length));
   const onKey = (e: RKE) => { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); };
@@ -442,7 +451,7 @@ function Gallery() {
     <Section id="gallery" title="On the floor and on stage" intro="Photos from the studio’s Instagram. Tap a photo to enlarge it." className="bg-raised/50">
       <ul className="grid auto-rows-[180px] grid-cols-2 gap-3 md:auto-rows-[240px] md:grid-cols-4">
         {GALLERY.map((g, i) => {
-          const cls = 'rv group relative block h-full w-full overflow-hidden rounded-lg border border-white/10';
+          const cls = 'rv [transition-delay:var(--d)] group relative block h-full w-full overflow-hidden rounded-lg border border-white/10';
           const inner = (
             <>
               <img src={g.src} alt={g.alt} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
@@ -451,7 +460,7 @@ function Gallery() {
             </>
           );
           return (
-            <li key={g.src} className={g.wide ? 'col-span-2' : ''}>
+            <li key={g.src} className={g.wide ? 'col-span-2' : ''} style={{ ['--d' as string]: `${(i % 4) * 80}ms` }}>
               {g.reel
                 ? <a href={g.reel} target="_blank" rel="noopener" className={cls} aria-label={`Watch on Instagram: ${g.alt}`}>{inner}</a>
                 : <button onClick={() => setOpen(i)} className={cls} aria-label={`Enlarge photo: ${g.alt}`}>{inner}</button>}

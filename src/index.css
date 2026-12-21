@@ -51,8 +51,20 @@ p { text-wrap: pretty; }
 
 /* ---- Transitions ---- */
 /* Photos wipe open from the bottom as they scroll in, like a curtain going up */
-.js .rv img, .js .rv.wipe { clip-path: inset(18% 0 0 0); transition: clip-path 1.1s cubic-bezier(.65,0,.35,1), transform .7s ease; }
+.js .rv img, .js .rv.wipe { clip-path: inset(18% 0 0 0); transition: clip-path 1.1s cubic-bezier(.65,0,.35,1), transform 1.6s cubic-bezier(.16,1,.3,1), scale .7s cubic-bezier(.16,1,.3,1); }
+.js .rv:not(.stack) img { transform: scale(1.08); }
 .js .rv.in img, .js .rv.in.wipe { clip-path: inset(0 0 0 0); }
+.js .rv.in:not(.stack) img { transform: none; }
+/* Section titles rise out of a mask, a beat after their block */
+.js .rv h2 { clip-path: inset(0 0 100% 0); transform: translateY(35%); transition: clip-path 1s cubic-bezier(.16,1,.3,1) .1s, transform 1s cubic-bezier(.16,1,.3,1) .1s; }
+.js .rv.in h2 { clip-path: inset(-10% -5% -15% -5%); transform: none; }
+/* Lists come in one row after another */
+.js .rv.stagger > * { opacity: 0; transform: translateY(14px); transition: opacity .7s cubic-bezier(.16,1,.3,1), transform .7s cubic-bezier(.16,1,.3,1), background-color .3s ease, border-color .3s ease; }
+.js .rv.stagger.in > * { opacity: 1; transform: none; }
+.js .rv.stagger.in > :nth-child(2) { transition-delay: .08s, .08s, 0s, 0s; }
+.js .rv.stagger.in > :nth-child(3) { transition-delay: .16s, .16s, 0s, 0s; }
+.js .rv.stagger.in > :nth-child(4) { transition-delay: .24s, .24s, 0s, 0s; }
+.js .rv.stagger.in > :nth-child(5) { transition-delay: .32s, .32s, 0s, 0s; }
 /* A hairline draws across the top of each section */
 .js .rv.rule { opacity: 1; transform: scaleX(0); transform-origin: left; transition: transform 1.2s cubic-bezier(.65,0,.35,1); }
 .js .rv.rule.in { transform: scaleX(1); }
@@ -135,7 +147,7 @@ p { text-wrap: pretty; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .marquee, .enter, .beam, .pool, .floor, .eq i, .onair i, .pop, .drop { animation: none; }
-  .js .rv img, .js .rv.wipe, .js .rv.rule, .js .rv .bar { clip-path: none; transform: none; transition: none; }
+  .js .rv img, .js .rv.wipe, .js .rv.rule, .js .rv .bar, .js .rv h2, .js .rv.stagger > * { clip-path: none; transform: none; transition: none; opacity: 1; }
   .stack img { transition: none; }
   .js .rv { opacity: 1; transform: none; transition: none; }
   .lift:hover { transform: none; }

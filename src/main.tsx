@@ -1,7 +1,17 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
+import Lenis from 'lenis';
+import 'lenis/dist/lenis.css';
 import './index.css';
+
+// Weighted smooth scrolling for mouse wheels only; touch and reduced-motion users keep native scrolling.
+if (matchMedia('(pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const lenis = new Lenis({ lerp: 0.1, anchors: true });
+  (window as unknown as { lenis?: Lenis }).lenis = lenis;
+  const raf = (t: number) => { lenis.raf(t); requestAnimationFrame(raf); };
+  requestAnimationFrame(raf);
+}
 
 // Hide-then-reveal only applies when the browser can reveal things again.
 if ('IntersectionObserver' in window) {
