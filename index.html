@@ -48,7 +48,7 @@
       #boot .stack img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 6px; opacity: 0;
         clip-path: inset(100% 0 0 0); transform: scale(1.06); transition: clip-path .55s cubic-bezier(.65,0,.35,1), transform .7s cubic-bezier(.16,1,.3,1), opacity 0s; }
       #boot .stack img.on { opacity: 1; clip-path: inset(0 0 0 0); transform: none; }
-      #boot .tick { position: absolute; left: 16px; bottom: 6px; margin: 0; font: 400 clamp(72px, 18vw, 168px)/1 Anton, Impact, sans-serif; font-variant-numeric: tabular-nums; }
+      #boot .tick { position: absolute; left: 16px; bottom: 20px; margin: 0; overflow: hidden; font: 400 clamp(72px, 18vw, 168px)/1.05 Anton, Impact, sans-serif; font-variant-numeric: tabular-nums; }
       #boot .tick span { display: inline-block; animation: b-step .2s cubic-bezier(.16,1,.3,1); }
       @keyframes b-step { from { transform: translateY(18%); } }
       #boot .pct { position: absolute; right: 20px; bottom: 26px; margin: 0; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; opacity: .6; }
