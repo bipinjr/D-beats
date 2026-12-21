@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent as RKE, type ReactNode } from 'react';
-import { motion, useScroll, useSpring, useTransform } from 'motion/react';
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent as RKE, type MouseEvent as RME, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
+import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
 import {
   ADDRESS, BATCHES, CLASSES, CREDITS, EVENTS, FOCUS, FOUNDER, GALLERY, IMAGES, LOGO, PHONE_DISPLAY, SOCIAL, STUDIO, TEL, TRIAL_MSG, WHY, WINS, waLink,
 } from './data';
@@ -52,6 +53,57 @@ const btnWhite = 'inline-flex min-h-12 items-center justify-center gap-2 whitesp
 const btnLine = 'inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/30 px-6 py-3 font-semibold text-white transition-colors hover:border-white active:scale-[.98]';
 const link = 'inline-flex items-center gap-2 font-semibold text-white underline decoration-white/30 underline-offset-4 transition-colors hover:decoration-white';
 
+const ICONS: Record<string, ReactNode> = {
+  tv: <><rect x="3" y="6" width="18" height="12" rx="2" /><path d="M8 21h8M9 2l3 4 3-4" /></>,
+  trophy: <><path d="M8 4h8v5a4 4 0 0 1-8 0V4z" /><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M10 17h4" /></>,
+  clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
+  pulse: <path d="M3 12h4l2-5 4 10 2-5h6" />,
+};
+const Icon = ({ name }: { name: string }) => (
+  <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{ICONS[name]}</svg>
+);
+
+/* ---------- Theme toggle ---------- */
+
+type Theme = 'dark' | 'light';
+const THEME_COLOR = { dark: '#000000', light: '#ffffff' };
+
+function ThemeToggle() {
+  const [theme, setTheme] = useState<Theme>(() => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'));
+  const apply = (t: Theme) => {
+    document.documentElement.dataset.theme = t;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLOR[t]);
+    try { localStorage.setItem('dbeats-theme', t); } catch { /* private mode: theme just won't persist */ }
+    setTheme(t);
+  };
+  const toggle = (e: RME<HTMLButtonElement>) => {
+    const next: Theme = theme === 'dark' ? 'light' : 'dark';
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!document.startViewTransition || reduce) return apply(next);
+    // Spotlight reveal: the new theme grows in a circle from the button.
+    const { left, top, width, height } = e.currentTarget.getBoundingClientRect();
+    const x = left + width / 2, y = top + height / 2;
+    const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    document.startViewTransition(() => flushSync(() => apply(next))).ready.then(() => {
+      document.documentElement.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+        { duration: 650, easing: 'cubic-bezier(.65,0,.35,1)', pseudoElement: '::view-transition-new(root)' },
+      );
+    });
+  };
+  const label = theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
+  return (
+    <button type="button" onClick={toggle} aria-label={label} title={label}
+      className="grid size-11 place-items-center rounded-lg border border-white/20 transition-colors hover:border-white">
+      <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+        {theme === 'dark'
+          ? <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>
+          : <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />}
+      </svg>
+    </button>
+  );
+}
+
 /* ---------- Nav ---------- */
 
 const NAV = [['Wins', '#wins'], ['Why DBeats', '#why'], ['About', '#about'], ['Classes', '#classes'], ['Gallery', '#gallery'], ['Visit', '#visit']];
@@ -65,6 +117,12 @@ function Nav() {
     NAV.forEach(([, h]) => { const el = document.querySelector(h); if (el) io.observe(el); });
     return () => io.disconnect();
   }, []);
+  useEffect(() => {
+    if (!menu) return;
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setMenu(false);
+    addEventListener('keydown', esc);
+    return () => removeEventListener('keydown', esc);
+  }, [menu]);
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 200, damping: 30 });
   useEffect(() => {
@@ -83,6 +141,7 @@ function Nav() {
           {NAV.map(([l, h]) => <li key={h}><a href={h} aria-current={active === h ? 'true' : undefined} className={`transition-colors hover:text-white ${active === h ? 'text-white' : ''}`}>{l}</a></li>)}
         </ul>
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           <a href="#trial" className={`${btnRed} min-h-11 px-5 py-2 text-[15px]`}><span className="sm:hidden">Book trial</span><span className="hidden sm:inline">Book a trial class</span></a>
           <button type="button" onClick={() => setMenu((m) => !m)} aria-expanded={menu} aria-controls="mnav" aria-label={menu ? 'Close menu' : 'Open menu'}
             className="grid size-11 place-items-center rounded-lg border border-white/20 transition-colors hover:border-white lg:hidden">
@@ -110,11 +169,11 @@ function Scoreboard() {
     ['4 shows', 'DKD, Dhee, Dance Warriors, DJD'],
   ];
   return (
-    <a href="#wins" className="enter group mt-10 block border-t border-white/15" style={{ animationDelay: '.55s' }} aria-label="See the full DBeats record">
+    <a href="#wins" className="enter group mt-10 block border-t border-white/15" style={{ animationDelay: '.55s' }}>
       <dl className="grid sm:grid-cols-3 sm:divide-x sm:divide-white/15">
         {cells.map(([big, small]) => (
           <div key={big} className="flex items-baseline justify-between gap-4 border-b border-white/15 py-3 sm:block sm:border-b-0 sm:py-5 sm:pl-5 sm:first:pl-0">
-            <dt className="font-display text-2xl uppercase leading-none sm:text-3xl">{big}</dt>
+            <dt className="shrink-0 whitespace-nowrap font-display text-2xl uppercase leading-none sm:text-3xl">{big}</dt>
             <dd className="text-right text-sm text-mute sm:mt-2 sm:text-left">{small}</dd>
           </div>
         ))}
@@ -127,9 +186,15 @@ function Scoreboard() {
 function Hero() {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
-  const y = useTransform(scrollYProgress, [0, 1], [0, 80]);
+  const still = useReducedMotion();
+  const spot = (e: { clientX: number; clientY: number }) => {
+    const r = ref.current?.getBoundingClientRect(); if (!r) return;
+    ref.current!.style.setProperty('--mx', `${e.clientX - r.left}px`); ref.current!.style.setProperty('--my', `${e.clientY - r.top}px`);
+  };
+  const y = useTransform(scrollYProgress, [0, 1], [0, still ? 0 : 80]);
   return (
-    <section id="top" ref={ref} className="relative overflow-hidden pb-16 pt-28 md:pb-24 md:pt-36">
+    <section id="top" ref={ref} onPointerMove={(e) => e.pointerType === 'mouse' && !still && spot(e)} className="relative overflow-hidden pb-16 pt-28 md:pb-24 md:pt-36">
+      <div aria-hidden className="cursor-spot pointer-events-none absolute inset-0" />
       <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 md:grid-cols-[1.15fr_1fr] md:px-8">
         <div>
           <p className="enter text-base text-mute">Dance classes in Gottigere, Bengaluru, since {STUDIO.founded}</p>
@@ -162,7 +227,7 @@ function Hero() {
 
 function Marquee() {
   return (
-    <div className="marquee-wrap overflow-hidden border-y border-white/12 py-5" aria-label="Show credits">
+    <div className="marquee-wrap overflow-hidden border-y border-white/12 py-5">
       <div className="marquee flex w-max">
         {[0, 1].map((k) => (
           <ul key={k} className="flex shrink-0 items-center" aria-hidden={k === 1}>
@@ -185,7 +250,7 @@ function Wins() {
       <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr]">
         {/* The headline result, under its own spotlight */}
         <article className="rv spot relative overflow-hidden rounded-xl border border-white/15">
-          <img src={IMAGES.tvSet.src} alt={IMAGES.tvSet.alt} loading="lazy" className="aspect-[4/3] w-full object-cover object-top opacity-90" />
+          <img src={IMAGES.tvSet.src} alt={IMAGES.tvSet.alt} loading="lazy" className="aspect-[4/3] w-full object-cover object-top" />
           <div className="p-6 md:p-8">
             <p className="flex items-center gap-3"><span className="onair"><i />On air</span><span className="text-mute">{top.show}, {top.detail}</span></p>
             <h3 className="mt-3 font-display text-6xl uppercase md:text-8xl">{top.result}</h3>
@@ -232,9 +297,12 @@ function Why() {
         <div>
           <ul className="divide-y divide-line border-y border-line">
             {WHY.map((w) => (
-              <li key={w.title} className="rv border-l-2 border-transparent py-7 pl-4 transition-colors hover:border-white">
-                <h3 className="text-2xl md:text-3xl">{w.title}</h3>
-                <p className="mt-3 max-w-xl text-mute">{w.line}</p>
+              <li key={w.title} className="rv group grid grid-cols-[auto_1fr] gap-5 border-l-2 border-transparent py-7 pl-4 transition-colors hover:border-white">
+                <span className="grid size-12 place-items-center rounded-lg border border-white/15 text-mute transition-colors group-hover:border-white group-hover:text-white"><Icon name={w.icon} /></span>
+                <div>
+                  <h3 className="text-2xl md:text-3xl">{w.title}</h3>
+                  <p className="mt-3 max-w-xl text-mute">{w.line}</p>
+                </div>
               </li>
             ))}
           </ul>
@@ -275,8 +343,9 @@ function About() {
       </article>
 
       <div className="mt-20 grid items-center gap-8 md:grid-cols-2">
-        <figure className="rv overflow-hidden rounded-xl border border-white/15">
-          <img src={IMAGES.opening.src} alt={IMAGES.opening.alt} loading="lazy" className="aspect-[3/2] w-full object-cover" />
+        <figure className="rv stack relative mx-auto w-[88%] py-6">
+          <img src={IMAGES.celebration.src} alt="" loading="lazy" className="back absolute inset-x-0 top-6 aspect-[3/2] w-full rounded-lg border-4 border-white object-cover shadow-[0_20px_40px_-20px_rgb(0_0_0/.6)]" />
+          <img src={IMAGES.opening.src} alt={IMAGES.opening.alt} loading="lazy" className="front relative aspect-[3/2] w-full rounded-lg border-4 border-white object-cover shadow-[0_24px_50px_-20px_rgb(0_0_0/.7)]" />
         </figure>
         <div className="rv">
           <h3 className="text-3xl">A bigger home in Gottigere</h3>
@@ -319,6 +388,25 @@ function Events() {
 function Classes({ pick }: { pick: (c: string) => void }) {
   return (
     <Section id="classes" title="Evening batches, every week" intro="Dance and Zumba after school and work hours. Fees are shared on WhatsApp.">
+      <figure className="rv mb-6 rounded-xl border border-line p-5 md:p-8">
+        <figcaption className="flex flex-wrap items-baseline justify-between gap-2">
+          <span className="text-lg font-semibold">One evening at DBeats</span>
+          <span className="text-sm text-mute">Zumba runs inside the dance batch, so a parent and child can come together.</span>
+        </figcaption>
+        <div className="mt-6 grid grid-cols-[4.5rem_1fr] gap-x-4 gap-y-3 text-sm">
+          {CLASSES.map((c) => (
+            <div key={c.name} className="contents">
+              <span className="self-center font-semibold">{c.name}</span>
+              <div className="relative h-9 rounded-md bg-white/[0.04]">
+                <span className={`bar absolute inset-y-0 grid place-items-center rounded-md text-[13px] font-semibold ${c.name === 'Dance' ? 'bg-white text-black' : 'stripes border border-white/40'}`}
+                  style={{ left: `${(c.from / 120) * 100}%`, width: `${((c.to - c.from) / 120) * 100}%` }}>{c.time}</span>
+              </div>
+            </div>
+          ))}
+          <span />
+          <div className="flex justify-between text-xs text-mute" aria-hidden>{['7:00', '7:30', '8:00', '8:30', '9:00'].map((t) => <span key={t}>{t}</span>)}</div>
+        </div>
+      </figure>
       <div className="grid gap-5 md:grid-cols-2">
         {CLASSES.map((c, i) => (
           <article key={c.name} className="rv rounded-xl border border-line bg-raised p-6 transition-colors hover:border-white/40 md:p-8" style={{ transitionDelay: `${i * 90}ms` }}>
@@ -344,7 +432,10 @@ function Classes({ pick }: { pick: (c: string) => void }) {
 function Gallery() {
   const [open, setOpen] = useState<number | null>(null);
   const dlg = useRef<HTMLDialogElement>(null);
-  useEffect(() => { if (open !== null) { if (!dlg.current?.open) dlg.current?.showModal(); } else dlg.current?.close(); }, [open]);
+  useEffect(() => {
+    if (open !== null) { if (!dlg.current?.open) dlg.current?.showModal(); } else dlg.current?.close();
+    document.documentElement.style.overflow = open !== null ? 'hidden' : '';
+  }, [open]);
   const step = (d: number) => setOpen((o) => (o === null ? o : (o + d + GALLERY.length) % GALLERY.length));
   const onKey = (e: RKE) => { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); };
   return (
@@ -355,6 +446,7 @@ function Gallery() {
           const inner = (
             <>
               <img src={g.src} alt={g.alt} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+              <span aria-hidden className="absolute inset-x-0 bottom-0 translate-y-full bg-gradient-to-t from-black/85 to-transparent p-3 pt-8 text-left text-[13px] leading-snug text-white transition-transform duration-300 group-hover:translate-y-0 group-focus-visible:translate-y-0">{g.alt}</span>
               {g.reel && <span className="absolute inset-0 grid place-items-center bg-black/30"><span className="grid size-14 place-items-center rounded-full bg-white"><svg viewBox="0 0 24 24" className="ml-1 size-6 fill-black" aria-hidden><path d="M8 5v14l11-7z" /></svg></span></span>}
             </>
           );
@@ -374,8 +466,8 @@ function Gallery() {
             <figcaption className="mt-3 flex items-center justify-between gap-4">
               <span className="text-sm text-white/80">{GALLERY[open].alt} <span className="text-white/50">({open + 1} of {GALLERY.length})</span></span>
               <span className="flex shrink-0 gap-2">
-                <button type="button" onClick={() => step(-1)} aria-label="Previous photo" className="grid size-11 place-items-center rounded-lg border border-white/30 hover:border-white">‹</button>
-                <button type="button" onClick={() => step(1)} aria-label="Next photo" className="grid size-11 place-items-center rounded-lg border border-white/30 hover:border-white">›</button>
+                <button type="button" onClick={() => step(-1)} aria-label="Previous photo" className="grid size-11 place-items-center rounded-lg border border-white/30 hover:border-white"><svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M15 6l-6 6 6 6" /></svg></button>
+                <button type="button" onClick={() => step(1)} aria-label="Next photo" className="grid size-11 place-items-center rounded-lg border border-white/30 hover:border-white"><svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M9 6l6 6-6 6" /></svg></button>
                 <button type="button" onClick={() => setOpen(null)} className="rounded-lg bg-white px-4 text-sm font-semibold text-black">Close</button>
               </span>
             </figcaption>
@@ -491,7 +583,7 @@ function Visit() {
           </div>
         </div>
         <iframe title="Map of DBeats Dance Studio, Gottigere" src={ADDRESS.embed} loading="lazy" referrerPolicy="no-referrer-when-downgrade"
-          className="rv h-96 w-full rounded-xl border border-line md:h-full md:min-h-[28rem] [filter:grayscale(1)_invert(.9)_contrast(.9)]" />
+          className="rv h-96 w-full rounded-xl border border-line md:h-full md:min-h-[28rem] map" />
       </div>
     </Section>
   );
@@ -519,7 +611,8 @@ function Footer() {
           <a href={SOCIAL.founder} target="_blank" rel="noopener" className="mt-2 flex items-center gap-2 text-mute hover:text-white"><IgIcon className="size-4" /> {SOCIAL.founderHandle} (founder)</a>
         </div>
       </div>
-      <p className="mx-auto mt-12 max-w-6xl border-t border-line px-4 pt-6 text-sm text-mute md:px-8">© {new Date().getFullYear()} DBeats Dance Studio. Demo preview prepared by Bipin.</p>
+      <p aria-hidden className="mx-auto mt-14 max-w-6xl select-none overflow-hidden px-4 font-display text-[23vw] uppercase leading-[.8] tracking-tight text-white/[0.08] md:px-8 lg:text-[15.5rem]">DBeats</p>
+      <p className="mx-auto max-w-6xl border-t border-line px-4 pt-6 text-sm text-mute md:px-8">© {new Date().getFullYear()} DBeats Dance Studio. Demo preview prepared by Bipin.</p>
     </footer>
   );
 }
@@ -537,10 +630,10 @@ export default function App() {
   const [cls, setCls] = useState('');
   return (
     <>
-      <a href="#wins" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-black">Skip to content</a>
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-black">Skip to content</a>
       <Backdrop />
       <Nav />
-      <main>
+      <main id="main" tabIndex={-1} className="outline-none">
         <Hero />
         <Marquee />
         <Wins />

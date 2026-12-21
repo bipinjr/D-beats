@@ -57,16 +57,16 @@ export const WINS = [
 
 // Why parents pick DBeats: every point is backed by a fact above.
 export const WHY = [
-  { title: 'A teacher with TV results', line: 'Asif’s students have reached the finals of Dance Karnataka Dance twice, and danced on Dhee, Dance Warriors and Dance Jodi Dance.' },
-  { title: 'Real stages, not just class', line: 'DBeats hosts its own kids’ championship, Little Legends, and takes the team to nationals. They have won three times.' },
-  { title: 'After school, not instead of it', line: 'Dance runs 7 to 9 PM, so homework and school days stay as they are.' },
-  { title: 'Zumba for you, same hour', line: 'Zumba runs 7:30 to 8:30 PM, inside the dance batch. You can work out while your child dances.' },
+  { icon: 'tv', title: 'A teacher with TV results', line: 'Asif’s students have reached the finals of Dance Karnataka Dance twice, and danced on Dhee, Dance Warriors and Dance Jodi Dance.' },
+  { icon: 'trophy', title: 'Real stages, not just class', line: 'DBeats hosts its own kids’ championship, Little Legends, and takes the team to nationals. They have won three times.' },
+  { icon: 'clock', title: 'After school, not instead of it', line: 'Dance runs 7 to 9 PM, so homework and school days stay as they are.' },
+  { icon: 'pulse', title: 'Zumba for you, same hour', line: 'Zumba runs 7:30 to 8:30 PM, inside the dance batch. You can work out while your child dances.' },
 ];
 
 // Days: FITPASS lists no Sunday sessions. confirm Mon–Sat with Asif.
 export const CLASSES = [
-  { name: 'Dance', time: '7:00 – 9:00 PM', days: 'Monday to Saturday', who: 'Kids, teens and adults', what: 'Choreography for stage and TV' },
-  { name: 'Zumba', time: '7:30 – 8:30 PM', days: 'Monday to Saturday', who: 'Teens and adults', what: 'Dance fitness' },
+  { name: 'Dance', from: 0, to: 120, time: '7:00 – 9:00 PM', days: 'Monday to Saturday', who: 'Kids, teens and adults', what: 'Choreography for stage and TV' },
+  { name: 'Zumba', from: 30, to: 90, time: '7:30 – 8:30 PM', days: 'Monday to Saturday', who: 'Teens and adults', what: 'Dance fitness' },
 ];
 
 const img = (name: string) => `/images/dbeats/${name}.webp`;
