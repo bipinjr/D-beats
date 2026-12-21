@@ -123,23 +123,63 @@ export function Deck({ photos }: { photos: { src: string; alt: string; caption: 
   );
 }
 
-/** Spotlight cursor: a dot that inverts what it passes over and opens up on links and photos. */
+/** Cursor ring: a dot plus a lagging ring. The ring opens around links and buttons; on photos the dot grows into "View". */
 export function Cursor() {
   const ref = useRef<HTMLDivElement>(null);
+  const ring = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!fine() || still()) return;
-    const el = ref.current!; el.style.display = 'block';
-    let x = -100, y = -100, tx = -100, ty = -100, raf = 0;
+    const el = ref.current!, rg = ring.current!; el.style.display = rg.style.display = 'block';
+    let x = -100, y = -100, rx = -100, ry = -100, tx = -100, ty = -100, raf = 0;
     const move = (e: PointerEvent) => {
       tx = e.clientX; ty = e.clientY;
       const t = e.target as HTMLElement;
-      el.dataset.mode = t.closest('#gallery li, .deck') ? 'view' : t.closest('a,button,select,input,textarea,label') ? 'link' : '';
+      el.dataset.mode = rg.dataset.mode = t.closest('#gallery li, .deck') ? 'view' : t.closest('a,button,select,input,textarea,label') ? 'link' : '';
     };
-    const loop = () => { x += (tx - x) * 0.22; y += (ty - y) * 0.22; el.style.translate = `${x}px ${y}px`; raf = requestAnimationFrame(loop); };
+    const loop = () => {
+      x += (tx - x) * 0.35; y += (ty - y) * 0.35; rx += (tx - rx) * 0.16; ry += (ty - ry) * 0.16;
+      el.style.translate = `${x}px ${y}px`; rg.style.translate = `${rx}px ${ry}px`; raf = requestAnimationFrame(loop);
+    };
     addEventListener('pointermove', move); loop();
     return () => { removeEventListener('pointermove', move); cancelAnimationFrame(raf); };
   }, []);
-  return <div ref={ref} aria-hidden className="cursor"><span>View</span></div>;
+  return <><div ref={ring} aria-hidden className="cursor-ring" /><div ref={ref} aria-hidden className="cursor"><span>View</span></div></>;
+}
+
+/* ---------- Named micro-interactions (ask for them by name) ---------- */
+
+const ARROW = <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M7 17L17 7M9 7h8v8" /></svg>;
+
+/** Arrow relay: on hover the arrow flies out top-right and a fresh one slides in from bottom-left. */
+export function Relay() {
+  return <span aria-hidden className="relay">{ARROW}{ARROW}</span>;
+}
+
+/** Letter roll: each letter rolls up and is replaced by itself from below, one after another. */
+export function Roll({ text }: { text: string }) {
+  return (
+    <>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden className="roll">
+        {[...text].map((c, i) => <span key={i} data-c={c === ' ' ? '\u00a0' : c} style={{ ['--i' as string]: i }}>{c === ' ' ? '\u00a0' : c}</span>)}
+      </span>
+    </>
+  );
+}
+
+/** Tracing line: an outline draws itself around the card on hover. Put inside a relative, rounded card. */
+export function Trace() {
+  return <svg aria-hidden className="trace"><rect rx="12" ry="12" pathLength={1} /></svg>;
+}
+
+/** Pen underline: a hand-drawn line writes itself under a phrase. */
+export function Pen({ children, delay = 0 }: { children: ReactNode; delay?: number }) {
+  return (
+    <span className="pen">
+      {children}
+      <svg aria-hidden viewBox="0 0 300 14" preserveAspectRatio="none"><path pathLength={1} style={{ animationDelay: `${delay}s` }} d="M3 9.5C42 4.5 88 11 136 6.5S228 3.5 297 7.5" /></svg>
+    </span>
+  );
 }
 
 /** Scroll speed nudges the credit tapes faster, then they settle back. */

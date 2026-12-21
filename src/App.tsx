@@ -3,7 +3,7 @@ import { flushSync } from 'react-dom';
 import {
   ADDRESS, BATCHES, CLASSES, CREDITS, EVENTS, FOCUS, FOUNDER, GALLERY, IMAGES, LOGO, PHONE_DISPLAY, SOCIAL, STUDIO, TEL, TRIAL_MSG, WHY, WINS, waLink,
 } from './data';
-import { CountUp, Cursor, Deck, Letters, Magnetic, Spectrum, Tilt, Words, useTapeSpeed } from './fx';
+import { CountUp, Cursor, Deck, Letters, Magnetic, Pen, Relay, Roll, Spectrum, Tilt, Trace, Words, useTapeSpeed } from './fx';
 
 /* ---------- small pieces ---------- */
 
@@ -50,7 +50,7 @@ const IgIcon = ({ className = '' }) => (
 const btnRed = 'inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-red px-6 py-3 font-semibold text-white transition-[background-color,box-shadow,translate,scale] duration-300 hover:shadow-[0_12px_32px_-12px_rgb(232_28_36/.8)] hover:-translate-y-0.5 hover:bg-red-hi active:translate-y-0 active:scale-[.98]';
 const btnWhite = 'inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-white px-6 py-3 font-semibold text-black transition-[background-color,translate,scale] duration-300 hover:-translate-y-0.5 hover:bg-white/85 active:translate-y-0 active:scale-[.98]';
 const btnLine = 'inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/30 px-6 py-3 font-semibold text-white transition-[border-color,background-color,translate,scale] duration-300 hover:-translate-y-0.5 hover:border-white hover:bg-white/[0.04] active:translate-y-0 active:scale-[.98]';
-const link = 'lnk inline-flex items-center gap-2 font-semibold text-white underline decoration-white/30 underline-offset-4 transition-[text-decoration-color,opacity] hover:decoration-white';
+const link = 'lnk brk inline-flex items-center gap-2 font-semibold text-white underline decoration-white/30 underline-offset-4 transition-[text-decoration-color,opacity] hover:decoration-white';
 /** One card style for every boxed block on the page. */
 const card = 'rounded-xl border border-line bg-raised';
 
@@ -125,6 +125,17 @@ function Nav() {
   const [hide, setHide] = useState(false);
   const [menu, setMenu] = useState(false);
   const [active, setActive] = useState('');
+  const [hover, setHover] = useState('');
+  const list = useRef<HTMLUListElement>(null);
+  const hop = useRef<HTMLLIElement>(null);
+  // Selection hop: one marker springs to the hovered link, or back to the section you're in
+  useEffect(() => {
+    const ul = list.current, m = hop.current; if (!ul || !m) return;
+    const target = ul.querySelector<HTMLAnchorElement>(`a[href="${hover || active}"]`);
+    if (!target) { m.style.opacity = '0'; return; }
+    const a = target.getBoundingClientRect(), b = ul.getBoundingClientRect();
+    m.style.width = `${a.width}px`; m.style.translate = `${a.left - b.left}px 0`; m.style.opacity = hover ? '1' : '.6';
+  }, [hover, active]);
   useEffect(() => {
     const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && setActive('#' + e.target.id)), { rootMargin: '-45% 0px -50% 0px' });
     NAV.forEach(([, h]) => { const el = document.querySelector(h); if (el) io.observe(el); });
@@ -157,15 +168,16 @@ function Nav() {
           <img src={LOGO} alt="" width={44} height={44} className="size-11 rounded-full ring-1 ring-white/15" />
           <span className="hidden font-display text-xl uppercase tracking-wide sm:block">DBeats <span className="text-mute">Dance Studio</span></span>
         </a>
-        <ul className="hidden items-center gap-6 text-[15px] text-mute lg:flex">
-          {NAV.map(([l, h]) => <li key={h}><a href={h} aria-current={active === h ? 'true' : undefined} className={`relative transition-colors duration-300 after:absolute after:inset-x-0 after:-bottom-1 after:h-px after:origin-left after:bg-current after:transition-transform after:duration-500 after:ease-[cubic-bezier(.16,1,.3,1)] hover:text-white hover:after:scale-x-100 active:text-white/60 ${active === h ? 'text-white after:scale-x-100' : 'after:scale-x-0'}`}>{l}</a></li>)}
+        <ul ref={list} onPointerLeave={() => setHover('')} className="relative hidden items-center gap-6 text-[15px] text-mute lg:flex">
+          {NAV.map(([l, h]) => <li key={h}><a href={h} onPointerEnter={() => setHover(h)} onFocus={() => setHover(h)} onBlur={() => setHover('')} aria-current={active === h ? 'true' : undefined} className={`block transition-colors duration-300 hover:text-white active:text-white/60 ${active === h ? 'text-white' : ''}`}><Roll text={l} /></a></li>)}
+          <li ref={hop} aria-hidden className="hop" />
         </ul>
         <div className="flex items-center gap-2">
           <ThemeToggle />
           <Magnetic strength={0.2}><a href="#trial" className={`${btnRed} min-h-11 px-5 py-2 text-[15px]`}><span className="sm:hidden">Book trial</span><span className="hidden sm:inline">Book a trial class</span></a></Magnetic>
           <button type="button" onClick={() => setMenu((m) => !m)} aria-expanded={menu} aria-controls="mnav" aria-label={menu ? 'Close menu' : 'Open menu'}
             className="press grid size-11 place-items-center rounded-lg border border-white/20 transition-colors hover:border-white lg:hidden">
-            <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden>{menu ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}</svg>
+            <svg viewBox="0 0 24 24" className="pc size-5" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden><path d="M12 4.5v15M4.5 12h15" /></svg>
           </button>
         </div>
       </nav>
@@ -223,10 +235,10 @@ function Hero() {
         <div className="mt-12 grid items-center gap-12 md:grid-cols-[1fr_0.9fr]">
           <div>
             <p className="enter max-w-md text-lg text-mute" style={{ animationDelay: '.9s' }}>
-              <span className="font-semibold text-white">{STUDIO.motto}</span> Evening classes for kids, teens and adults, taught by {STUDIO.founder}, whose students have reached the finals of Dance Karnataka Dance twice.
+              <span className="font-semibold text-white"><Pen delay={1.4}>{STUDIO.motto}</Pen></span> Evening classes for kids, teens and adults, taught by {STUDIO.founder}, whose students have reached the finals of Dance Karnataka Dance twice.
             </p>
             <div className="enter mt-8 flex flex-col gap-3 sm:flex-row" style={{ animationDelay: '1s' }}>
-              <Magnetic><a href="#trial" className={`${btnRed} w-full sm:w-auto`}><WaIcon className="size-5" /> Book a trial class</a></Magnetic>
+              <Magnetic><a href="#trial" className={`${btnRed} w-full pr-3 sm:w-auto`}>Book a trial class <Relay /></a></Magnetic>
               <Magnetic><a href={TEL} className={`${btnLine} w-full sm:w-auto`}>Call the studio</a></Magnetic>
             </div>
             <div className="mt-12"><Scoreboard /></div>
@@ -337,12 +349,12 @@ function Why() {
           <dl className="rv stagger mt-4 grid gap-x-8 gap-y-6 sm:grid-cols-2">
             {FOCUS.map((f) => (
               <div key={f.title}>
-                <dt className="text-lg font-semibold">{f.title}</dt>
+                <dt className="flex items-center gap-3 text-lg font-semibold"><span aria-hidden className="sq" />{f.title}</dt>
                 <dd className="mt-1 text-[15px] text-mute">{f.line}</dd>
               </div>
             ))}
           </dl>
-          <a href="#trial" className={`${btnRed} rv mt-12`}><WaIcon className="size-5" /> Book a trial class</a>
+          <a href="#trial" className={`${btnRed} rv mt-12 pr-3`}>Book a trial class <Relay /></a>
         </div>
       </div>
     </Section>
@@ -390,7 +402,8 @@ function Events() {
     <Section id="events" title="This season" intro="What the DBeats team did this season, from their Instagram." className="bg-raised/50">
       <div className="grid gap-6 md:grid-cols-2">
         {EVENTS.map((e, i) => (
-          <article key={e.title} className={`rv group ${card} overflow-hidden transition-colors hover:border-white/40`} style={{ transitionDelay: `${i * 90}ms` }}>
+          <article key={e.title} className={`rv group ${card} relative overflow-hidden`} style={{ transitionDelay: `${i * 90}ms` }}>
+            <Trace />
             <div className="aspect-[3/2] overflow-hidden">
               <img src={e.img.src} alt={e.img.alt} loading="lazy" className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]" />
             </div>
@@ -436,7 +449,8 @@ function Classes({ pick }: { pick: (c: string) => void }) {
       </figure>
       <div className="grid gap-5 md:grid-cols-2">
         {CLASSES.map((c, i) => (
-          <article key={c.name} className={`rv ${card} p-6 transition-colors hover:border-white/40 md:p-8`} style={{ transitionDelay: `${i * 90}ms` }}>
+          <article key={c.name} className={`rv group ${card} relative p-6 md:p-8`} style={{ transitionDelay: `${i * 90}ms` }}>
+            <Trace />
             <div className="flex flex-wrap items-end justify-between gap-4">
               <h3 className="font-display text-5xl uppercase">{c.name}</h3>
               <p className="flex items-center gap-2 font-display text-2xl"><Eq className="text-white/50" />{c.time}</p>
@@ -471,7 +485,7 @@ function Gallery() {
     <Section id="gallery" title="Floor and stage" intro="Photos from the studio’s Instagram. Tap a photo to enlarge it." className="bg-raised/50">
       <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
         {GALLERY.map((g, i) => {
-          const cls = 'rv press [transition-delay:var(--d)] group relative block aspect-square w-full overflow-hidden rounded-xl';
+          const cls = 'rv tile group relative block aspect-square w-full overflow-hidden rounded-xl';
           const inner = (
             <>
               <img src={g.src} alt={g.alt} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
@@ -543,7 +557,7 @@ function Trial({ cls, setCls }: { cls: string; setCls: (c: string) => void }) {
   const [errs, setErrs] = useState<ReturnType<typeof validate>>({});
   const [sent, setSent] = useState(false);
   useEffect(() => { if (cls) setF((p) => ({ ...p, cls })); }, [cls]);
-  const set = (k: keyof F) => (e: { target: { value: string } }) => { setF((p) => ({ ...p, [k]: e.target.value })); setErrs((p) => ({ ...p, [k]: undefined })); if (k === 'cls') setCls(e.target.value); };
+  const set = (k: keyof F) => (e: { target: { value: string } }) => { setF((p) => ({ ...p, [k]: e.target.value })); setErrs((p) => ({ ...p, [k]: undefined })); setSent(false); if (k === 'cls') setCls(e.target.value); };
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const v = validate(f); setErrs(v);
@@ -581,7 +595,12 @@ function Trial({ cls, setCls }: { cls: string; setCls: (c: string) => void }) {
         </div>
         <div className="md:col-span-2"><L k="note">Anything we should know? <span className="font-normal text-mute">(optional)</span></L><textarea {...a('note')} rows={3} value={f.note} onChange={set('note')} className={`${input} resize-none`} /></div>
         <div className="md:col-span-2">
-          <button className={`${btnRed} w-full text-lg`}><WaIcon className="size-5" /> Send on WhatsApp</button>
+          <button data-sent={sent} className={`${btnRed} sendbtn w-full text-lg`}>
+            <span className="lbl">
+              <span><WaIcon className="size-5" /> Send on WhatsApp</span>
+              <span aria-hidden><svg viewBox="0 0 24 24" className="tick size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path pathLength={1} d="M5 12.5l4.5 4.5L19 7.5" /></svg> Opened in WhatsApp</span>
+            </span>
+          </button>
           {sent && <p role="status" className="mt-3 text-sm text-mute">WhatsApp opened with your details. Press send there and the studio will reply.</p>}
         </div>
       </form>
@@ -606,7 +625,7 @@ function Visit() {
             {CLASSES.map((c) => <li key={c.name}><span className="font-semibold text-white">{c.name}</span>, {c.time}, {c.days}</li>)}
           </ul>
           <div className="mt-8 flex flex-wrap gap-3">
-            <a href={ADDRESS.directions} target="_blank" rel="noopener" className={btnWhite}>Get directions</a>
+            <a href={ADDRESS.directions} target="_blank" rel="noopener" className={`${btnWhite} pr-3`}>Get directions <span className="text-black"><Relay /></span></a>
             <a href={TEL} className={btnLine}>Call {PHONE_DISPLAY}</a>
             <a href={waLink(TRIAL_MSG)} target="_blank" rel="noopener" className={`${btnLine} border-wa/60 hover:border-wa`}><WaIcon className="size-5 text-wa" /> WhatsApp</a>
           </div>
@@ -632,7 +651,7 @@ function Footer() {
         <div>
           <p className="font-semibold">Studio</p>
           <p className="mt-2 text-mute">{ADDRESS.line}</p>
-          <a href={TEL} className="mt-2 block text-mute hover:text-white">{PHONE_DISPLAY}</a>
+          <a href={TEL} className="brk mt-2 inline-block text-mute hover:text-white">{PHONE_DISPLAY}</a>
         </div>
         <div>
           <p className="font-semibold">Instagram</p>
