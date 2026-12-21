@@ -12,11 +12,10 @@ function Eq({ className = '' }: { className?: string }) {
   return <span aria-hidden className={`eq ${className}`}>{[0, 1, 2, 3, 4].map((i) => <i key={i} />)}</span>;
 }
 
-/** Stage backdrop: two sweeping white spotlights, a light pool and a moving stage floor. */
+/** Stage backdrop: two sweeping flat spotlights and a moving stage floor. */
 function Backdrop() {
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-      <span className="pool" style={{ left: '-15%', top: '-15%' }} />
       <span className="beam" style={{ left: '2%' }} />
       <span className="beam" style={{ right: '0%', animationDelay: '-9s', animationDirection: 'alternate-reverse' }} />
       <span className="floor" />
@@ -29,8 +28,7 @@ function Section({ id, title, intro, children, className = '' }: { id: string; t
   return (
     <section id={id} aria-labelledby={`${id}-h`} className={`scroll-mt-20 ${className}`}>
       <div className="mx-auto max-w-6xl px-4 py-20 md:px-8 md:py-28">
-        <span aria-hidden className="rv rule mb-10 block h-px bg-white/20 md:mb-14" />
-        <div className="rv mb-10 md:mb-14">
+        <div className="rv mb-12">
           <h2 id={`${id}-h`} className="text-[2.6rem] md:text-6xl">{typeof title === 'string' ? <Words text={title} /> : title}</h2>
           {intro && <p className="mt-4 max-w-2xl text-lg text-mute">{intro}</p>}
         </div>
@@ -46,13 +44,15 @@ const WaIcon = ({ className = '' }) => (
   </svg>
 );
 const IgIcon = ({ className = '' }) => (
-  <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" fill="currentColor" /></svg>
+  <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" fill="currentColor" /></svg>
 );
 
 const btnRed = 'inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-red px-6 py-3 font-semibold text-white transition-[background-color,box-shadow,translate,scale] duration-300 hover:shadow-[0_12px_32px_-12px_rgb(232_28_36/.8)] hover:-translate-y-0.5 hover:bg-red-hi active:translate-y-0 active:scale-[.98]';
 const btnWhite = 'inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-white px-6 py-3 font-semibold text-black transition-[background-color,translate,scale] duration-300 hover:-translate-y-0.5 hover:bg-white/85 active:translate-y-0 active:scale-[.98]';
 const btnLine = 'inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/30 px-6 py-3 font-semibold text-white transition-[border-color,background-color,translate,scale] duration-300 hover:-translate-y-0.5 hover:border-white hover:bg-white/[0.04] active:translate-y-0 active:scale-[.98]';
-const link = 'inline-flex items-center gap-2 font-semibold text-white underline decoration-white/30 underline-offset-4 transition-colors hover:decoration-white';
+const link = 'lnk inline-flex items-center gap-2 font-semibold text-white underline decoration-white/30 underline-offset-4 transition-[text-decoration-color,opacity] hover:decoration-white';
+/** One card style for every boxed block on the page. */
+const card = 'rounded-xl border border-line bg-raised';
 
 const ICONS: Record<string, ReactNode> = {
   tv: <><rect x="3" y="6" width="18" height="12" rx="2" /><path d="M8 21h8M9 2l3 4 3-4" /></>,
@@ -61,7 +61,7 @@ const ICONS: Record<string, ReactNode> = {
   pulse: <path d="M3 12h4l2-5 4 10 2-5h6" />,
 };
 const Icon = ({ name }: { name: string }) => (
-  <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{ICONS[name]}</svg>
+  <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{ICONS[name]}</svg>
 );
 
 /** Runs fn on every scroll frame (once per animation frame), and once at start. */
@@ -74,7 +74,6 @@ function useScrollFrame(fn: () => void) {
     return () => { removeEventListener('scroll', on); removeEventListener('resize', on); };
   }, [fn]);
 }
-const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- Theme toggle ---------- */
 
@@ -107,8 +106,8 @@ function ThemeToggle() {
   const label = theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
   return (
     <button type="button" onClick={toggle} aria-label={label} title={label}
-      className="grid size-11 place-items-center rounded-lg border border-white/20 transition-colors hover:border-white">
-      <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+      className="press grid size-11 place-items-center rounded-lg border border-white/20 transition-colors hover:border-white">
+      <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
         {theme === 'dark'
           ? <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>
           : <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />}
@@ -154,25 +153,25 @@ function Nav() {
   return (
     <header className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,translate] duration-500 ease-[cubic-bezier(.16,1,.3,1)] ${solid || menu ? 'border-b border-line bg-black' : 'border-b border-transparent'}`} style={{ translate: hide && !menu ? '0 -100%' : '0 0' }}>
       <nav aria-label="Main" className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 md:px-8">
-        <a href="#top" className="flex items-center gap-3" aria-label="DBeats Dance Studio, back to top">
+        <a href="#top" className="press flex items-center gap-3" aria-label="DBeats Dance Studio, back to top">
           <img src={LOGO} alt="" width={44} height={44} className="size-11 rounded-full ring-1 ring-white/15" />
           <span className="hidden font-display text-xl uppercase tracking-wide sm:block">DBeats <span className="text-mute">Dance Studio</span></span>
         </a>
         <ul className="hidden items-center gap-6 text-[15px] text-mute lg:flex">
-          {NAV.map(([l, h]) => <li key={h}><a href={h} aria-current={active === h ? 'true' : undefined} className={`relative transition-colors duration-300 after:absolute after:inset-x-0 after:-bottom-1 after:h-px after:origin-left after:bg-current after:transition-transform after:duration-500 after:ease-[cubic-bezier(.16,1,.3,1)] hover:text-white hover:after:scale-x-100 ${active === h ? 'text-white after:scale-x-100' : 'after:scale-x-0'}`}>{l}</a></li>)}
+          {NAV.map(([l, h]) => <li key={h}><a href={h} aria-current={active === h ? 'true' : undefined} className={`relative transition-colors duration-300 after:absolute after:inset-x-0 after:-bottom-1 after:h-px after:origin-left after:bg-current after:transition-transform after:duration-500 after:ease-[cubic-bezier(.16,1,.3,1)] hover:text-white hover:after:scale-x-100 active:text-white/60 ${active === h ? 'text-white after:scale-x-100' : 'after:scale-x-0'}`}>{l}</a></li>)}
         </ul>
         <div className="flex items-center gap-2">
           <ThemeToggle />
           <Magnetic strength={0.2}><a href="#trial" className={`${btnRed} min-h-11 px-5 py-2 text-[15px]`}><span className="sm:hidden">Book trial</span><span className="hidden sm:inline">Book a trial class</span></a></Magnetic>
           <button type="button" onClick={() => setMenu((m) => !m)} aria-expanded={menu} aria-controls="mnav" aria-label={menu ? 'Close menu' : 'Open menu'}
-            className="grid size-11 place-items-center rounded-lg border border-white/20 transition-colors hover:border-white lg:hidden">
-            <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>{menu ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}</svg>
+            className="press grid size-11 place-items-center rounded-lg border border-white/20 transition-colors hover:border-white lg:hidden">
+            <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden>{menu ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}</svg>
           </button>
         </div>
       </nav>
       {menu && (
         <ul id="mnav" className="drop border-t border-line px-4 pb-4 lg:hidden">
-          {NAV.map(([l, h]) => <li key={h}><a href={h} onClick={() => setMenu(false)} className="block border-b border-line py-3.5 text-lg transition-colors hover:text-mute">{l}</a></li>)}
+          {NAV.map(([l, h]) => <li key={h}><a href={h} onClick={() => setMenu(false)} className="block py-3.5 text-lg transition-colors hover:text-mute active:text-mute">{l}</a></li>)}
         </ul>
       )}
       <div ref={bar} className="h-px origin-left scale-x-0 bg-white/60" />
@@ -190,36 +189,30 @@ function Scoreboard() {
     [<><CountUp to={4} /> shows</>, 'DKD, Dhee, Dance Warriors, DJD', 'c'],
   ];
   return (
-    <a href="#wins" className="enter group block border-t border-white/15" style={{ animationDelay: '.55s' }}>
-      <dl className="grid sm:grid-cols-3 sm:divide-x sm:divide-white/15">
+    <a href="#wins" className="enter press group block border-t border-white/15 pt-5" style={{ animationDelay: '.55s' }}>
+      <dl className="grid gap-5 sm:grid-cols-3 sm:gap-6">
         {cells.map(([big, small, k]) => (
-          <div key={k} className="flex items-baseline justify-between gap-4 border-b border-white/15 py-3 sm:block sm:border-b-0 sm:py-5 sm:pl-5 sm:first:pl-0">
-            <dt className="shrink-0 whitespace-nowrap font-display text-2xl uppercase leading-none sm:text-3xl">{big}</dt>
-            <dd className="text-balance text-right text-sm text-mute sm:mt-2 sm:text-left">{small}</dd>
+          <div key={k}>
+            <dt className="whitespace-nowrap font-display text-2xl uppercase leading-none sm:text-3xl">{big}</dt>
+            <dd className="mt-2 text-sm text-mute">{small}</dd>
           </div>
         ))}
       </dl>
-      <span className="mt-3 inline-block text-sm text-mute underline decoration-white/20 underline-offset-4 transition-colors group-hover:text-white group-hover:decoration-white">See the full record</span>
+      <span className="mt-3 inline-block text-sm text-mute underline decoration-white/20 underline-offset-4 transition-colors group-hover:text-white group-hover:decoration-white">Full record</span>
     </a>
   );
 }
 
 function Hero() {
-  const ref = useRef<HTMLElement>(null);
-  const spot = (e: { clientX: number; clientY: number }) => {
-    const r = ref.current?.getBoundingClientRect(); if (!r) return;
-    ref.current!.style.setProperty('--mx', `${e.clientX - r.left}px`); ref.current!.style.setProperty('--my', `${e.clientY - r.top}px`);
-  };
   const deck = [
     { ...IMAGES.hero, caption: <><span className="font-semibold">New studio now open</span><span className="text-white/70"> on Kembathalli Main Road</span></> },
     { ...IMAGES.stage, caption: <><span className="font-semibold">On stage</span><span className="text-white/70"> with the DBeats team</span></> },
     { ...IMAGES.celebration, caption: <><span className="font-semibold">Studio celebrations</span><span className="text-white/70"> with students and families</span></> },
   ];
   return (
-    <section id="top" ref={ref} onPointerMove={(e) => e.pointerType === 'mouse' && !still() && spot(e)} className="relative overflow-hidden pt-28 md:pt-32">
-      <div aria-hidden className="cursor-spot pointer-events-none absolute inset-0" />
+    <section id="top" className="relative overflow-hidden pt-28 md:pt-32">
       <div className="relative mx-auto max-w-6xl px-4 md:px-8">
-        <p className="enter flex items-center gap-3 text-base text-mute"><Eq className="text-red-hi" />Dance classes in Gottigere, Bengaluru, since {STUDIO.founded}</p>
+        <p className="enter flex items-center gap-3 text-base text-mute"><Eq className="text-white/60" />Dance classes in Gottigere, Bengaluru, since {STUDIO.founded}</p>
         {/* Headline sized to the container width so both lines run edge to edge */}
         <div className="[container-type:inline-size]">
           <h1 className="mt-5 text-[18.4cqw] leading-[.84] tracking-[-.005em]">
@@ -227,7 +220,7 @@ function Hero() {
             <span className="block text-mute"><Letters text={STUDIO.tagline[1]} delay={0.55} /></span>
           </h1>
         </div>
-        <div className="mt-12 grid items-center gap-14 md:grid-cols-[1fr_0.9fr] md:gap-16">
+        <div className="mt-12 grid items-center gap-12 md:grid-cols-[1fr_0.9fr]">
           <div>
             <p className="enter max-w-md text-lg text-mute" style={{ animationDelay: '.9s' }}>
               <span className="font-semibold text-white">{STUDIO.motto}</span> Evening classes for kids, teens and adults, taught by {STUDIO.founder}, whose students have reached the finals of Dance Karnataka Dance twice.
@@ -241,7 +234,7 @@ function Hero() {
           <div className="enter pb-10" style={{ animationDelay: '.7s' }}><Deck photos={deck} /></div>
         </div>
       </div>
-      <div className="enter mt-14" style={{ animationDelay: '1.1s' }}><Spectrum /></div>
+      <div className="enter mt-12" style={{ animationDelay: '1.1s' }}><Spectrum /></div>
     </section>
   );
 }
@@ -255,7 +248,7 @@ function Tape({ dir, className }: { dir: 'l' | 'r'; className: string }) {
         {[0, 1].map((k) => (
           <ul key={k} className="flex shrink-0 items-center" aria-hidden={dir === 'r' || k === 1}>
             {[...CREDITS, 'Think Dance – Think DBeats'].map((c) => (
-              <li key={c} className="flex items-center gap-6 px-3 font-display text-2xl uppercase tracking-wide md:text-3xl">{c}<span aria-hidden className="text-sm opacity-40">✦</span></li>
+              <li key={c} className="flex items-center gap-6 px-3 font-display text-2xl uppercase tracking-wide md:text-3xl">{c}<span aria-hidden className="size-1.5 rounded-full bg-current opacity-40" /></li>
             ))}
           </ul>
         ))}
@@ -280,11 +273,11 @@ function Marquee() {
 function Wins() {
   const [top, ...rest] = WINS;
   return (
-    <Section id="wins" title="Our dancers on TV and national stages" intro="Every credit here comes from the studio’s own record. This is what your child’s teacher has already done.">
+    <Section id="wins" title="TV and stage wins" intro="Every credit here comes from the studio’s own record. This is what your child’s teacher has already done.">
       <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr]">
         {/* The headline result, under its own spotlight */}
-        <Tilt className="rv rounded-xl"><article className="spot relative overflow-hidden rounded-xl border border-white/15">
-          <img src={IMAGES.tvSet.src} alt={IMAGES.tvSet.alt} loading="lazy" className="aspect-[4/3] w-full object-cover object-top" />
+        <Tilt className="rv rounded-xl"><article className={`${card} relative overflow-hidden`}>
+          <img src={IMAGES.tvSet.src} alt={IMAGES.tvSet.alt} loading="lazy" className="aspect-[3/2] w-full object-cover object-top" />
           <div className="p-6 md:p-8">
             <p className="flex items-center gap-3"><span className="onair"><i />On air</span><span className="text-mute">{top.show}, {top.detail}</span></p>
             <h3 className="mt-3 font-display text-6xl uppercase md:text-8xl">{top.result}</h3>
@@ -306,8 +299,8 @@ function Wins() {
         </ul>
       </div>
 
-      <figure className="rv mt-6 grid items-center gap-6 overflow-hidden rounded-xl border border-white/15 md:grid-cols-[1.3fr_1fr]">
-        <img src={IMAGES.stage.src} alt={IMAGES.stage.alt} loading="lazy" className="aspect-video w-full object-cover" />
+      <figure className={`rv ${card} mt-6 grid items-center gap-6 overflow-hidden md:grid-cols-[1.3fr_1fr]`}>
+        <img src={IMAGES.stage.src} alt={IMAGES.stage.alt} loading="lazy" className="aspect-[3/2] w-full object-cover" />
         <figcaption className="px-6 pb-6 md:p-8 md:pl-0">
           <h3 className="text-2xl">Same moves, class to stage</h3>
           <p className="mt-3 text-mute">The choreography students learn on weekday evenings is what the team takes on stage and on TV.</p>
@@ -322,17 +315,17 @@ function Wins() {
 
 function Why() {
   return (
-    <Section id="why" title="Why parents choose DBeats" intro="Four reasons, each one you can check for yourself on a trial evening." className="bg-raised/50">
+    <Section id="why" title="Why DBeats" intro="Four reasons, each one you can check for yourself on a trial evening." className="bg-raised/50">
       <div className="grid gap-10 md:grid-cols-[0.9fr_1.1fr] md:gap-14">
         <figure className="rv md:sticky md:top-24 md:self-start">
-          <img src={IMAGES.legends.src} alt={IMAGES.legends.alt} loading="lazy" className="aspect-[4/5] w-full rounded-xl border border-white/15 object-cover object-top" />
+          <img src={IMAGES.legends.src} alt={IMAGES.legends.alt} loading="lazy" className="aspect-[4/5] w-full rounded-xl object-cover object-top" />
           <figcaption className="mt-3 text-sm text-mute">Little Legends, the kids’ championship DBeats hosts at its own studio.</figcaption>
         </figure>
         <div>
           <ul className="divide-y divide-line border-y border-line">
             {WHY.map((w) => (
-              <li key={w.title} className="rv group grid grid-cols-[auto_1fr] gap-5 border-l-2 border-transparent py-7 pl-4 transition-colors hover:border-white">
-                <span className="grid size-12 place-items-center rounded-lg border border-white/15 text-mute transition-colors group-hover:border-white group-hover:text-white"><Icon name={w.icon} /></span>
+              <li key={w.title} className="rv group grid grid-cols-[auto_1fr] gap-5 py-7">
+                <span className="pt-1 text-mute transition-colors group-hover:text-white"><Icon name={w.icon} /></span>
                 <div>
                   <h3 className="text-2xl md:text-3xl">{w.title}</h3>
                   <p className="mt-3 max-w-xl text-mute">{w.line}</p>
@@ -340,16 +333,16 @@ function Why() {
               </li>
             ))}
           </ul>
-          <h3 className="rv mt-14 text-xl text-mute">What your child learns</h3>
+          <h3 className="rv mt-12 text-xl text-mute">What your child learns</h3>
           <dl className="rv stagger mt-4 grid gap-x-8 gap-y-6 sm:grid-cols-2">
             {FOCUS.map((f) => (
-              <div key={f.title} className="border-l-2 border-white/25 pl-4">
+              <div key={f.title}>
                 <dt className="text-lg font-semibold">{f.title}</dt>
                 <dd className="mt-1 text-[15px] text-mute">{f.line}</dd>
               </div>
             ))}
           </dl>
-          <a href="#trial" className={`${btnRed} rv mt-10`}><WaIcon className="size-5" /> Book a trial class</a>
+          <a href="#trial" className={`${btnRed} rv mt-12`}><WaIcon className="size-5" /> Book a trial class</a>
         </div>
       </div>
     </Section>
@@ -360,11 +353,11 @@ function Why() {
 
 function About() {
   return (
-    <Section id="about" title={`Founded in ${STUDIO.founded} by ${STUDIO.founder}`}
-      intro={<>A Bengaluru dance studio built on one line: <span className="text-white">“{STUDIO.motto}”</span></>}>
+    <Section id="about" title={`Since ${STUDIO.founded}`}
+      intro={<>{STUDIO.founder} started DBeats in {STUDIO.founded} on one line: <span className="text-white">“{STUDIO.motto}”</span></>}>
       <article id="founder" className="rv grid items-center gap-8 md:grid-cols-[0.8fr_1.2fr] md:gap-14" aria-labelledby="founder-h">
         <div className="relative mx-auto w-full max-w-sm">
-          <div className="relative overflow-hidden rounded-lg">
+          <div className="relative overflow-hidden rounded-xl">
             <img src={IMAGES.founder.src} alt={IMAGES.founder.alt} loading="lazy" className="aspect-[4/5] w-full object-cover object-[70%_center]" />
           </div>
         </div>
@@ -376,7 +369,7 @@ function About() {
         </div>
       </article>
 
-      <div className="mt-20 grid items-center gap-8 md:grid-cols-2">
+      <div className="mt-12 grid items-center gap-8 md:grid-cols-2">
         <figure className="rv stack relative mx-auto w-[88%] py-6">
           <img src={IMAGES.celebration.src} alt="" loading="lazy" className="back absolute inset-x-0 top-6 aspect-[3/2] w-full rounded-lg border-4 border-white object-cover shadow-[0_20px_40px_-20px_rgb(0_0_0/.6)]" />
           <img src={IMAGES.opening.src} alt={IMAGES.opening.alt} loading="lazy" className="front relative aspect-[3/2] w-full rounded-lg border-4 border-white object-cover shadow-[0_24px_50px_-20px_rgb(0_0_0/.7)]" />
@@ -394,21 +387,21 @@ function About() {
 
 function Events() {
   return (
-    <Section id="events" title="Championships and journeys" intro="What the DBeats team did this season, from their Instagram." className="bg-raised/50">
+    <Section id="events" title="This season" intro="What the DBeats team did this season, from their Instagram." className="bg-raised/50">
       <div className="grid gap-6 md:grid-cols-2">
         {EVENTS.map((e, i) => (
-          <article key={e.title} className="rv group overflow-hidden rounded-xl border border-line bg-black transition-colors hover:border-white/40" style={{ transitionDelay: `${i * 90}ms` }}>
-            <div className="aspect-[4/3] overflow-hidden">
+          <article key={e.title} className={`rv group ${card} overflow-hidden transition-colors hover:border-white/40`} style={{ transitionDelay: `${i * 90}ms` }}>
+            <div className="aspect-[3/2] overflow-hidden">
               <img src={e.img.src} alt={e.img.alt} loading="lazy" className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]" />
             </div>
             <div className="p-6 md:p-8">
               <p className="text-sm text-mute">{e.kind}</p>
               <h3 className="mt-2 text-3xl">{e.title}</h3>
               <dl className="stub mt-5 grid gap-2 pt-4 text-[15px]">
-                {e.facts.map(([k, v]) => <div key={k} className="flex justify-between gap-4"><dt className="text-mute">{k}</dt><dd className="text-right font-semibold">{v}</dd></div>)}
+                {e.facts.map(([k, v]) => <div key={k} className="grid grid-cols-[5rem_1fr] gap-4"><dt className="text-mute">{k}</dt><dd className="font-semibold">{v}</dd></div>)}
               </dl>
               <p className="mt-4 text-mute">{e.text}</p>
-              <a href={e.href} target="_blank" rel="noopener" className={`${link} mt-5`}><IgIcon className="size-5" /> Watch the reel on Instagram</a>
+              <a href={e.href} target="_blank" rel="noopener" className={`${link} mt-5`}><IgIcon className="size-5" /> Watch the reel</a>
             </div>
           </article>
         ))}
@@ -421,8 +414,8 @@ function Events() {
 
 function Classes({ pick }: { pick: (c: string) => void }) {
   return (
-    <Section id="classes" title="Evening batches, every week" intro="Dance and Zumba after school and work hours. Fees are shared on WhatsApp.">
-      <figure className="rv mb-6 rounded-xl border border-line p-5 md:p-8">
+    <Section id="classes" title="Evening batches" intro="Dance and Zumba after school and work hours. Fees are shared on WhatsApp.">
+      <figure className={`rv ${card} mb-6 p-6 md:p-8`}>
         <figcaption className="flex flex-wrap items-baseline justify-between gap-2">
           <span className="text-lg font-semibold">One evening at DBeats</span>
           <span className="text-sm text-mute">Zumba runs inside the dance batch, so a parent and child can come together.</span>
@@ -443,17 +436,17 @@ function Classes({ pick }: { pick: (c: string) => void }) {
       </figure>
       <div className="grid gap-5 md:grid-cols-2">
         {CLASSES.map((c, i) => (
-          <article key={c.name} className="rv rounded-xl border border-line bg-raised p-6 transition-colors hover:border-white/40 md:p-8" style={{ transitionDelay: `${i * 90}ms` }}>
+          <article key={c.name} className={`rv ${card} p-6 transition-colors hover:border-white/40 md:p-8`} style={{ transitionDelay: `${i * 90}ms` }}>
             <div className="flex flex-wrap items-end justify-between gap-4">
               <h3 className="font-display text-5xl uppercase">{c.name}</h3>
               <p className="flex items-center gap-2 font-display text-2xl"><Eq className="text-white/50" />{c.time}</p>
             </div>
-            <dl className="mt-6 divide-y divide-line border-t border-line text-[15px]">
-              {[['Days', c.days], ['For', c.who], ['What you learn', c.what]].map(([k, v]) => (
-                <div key={k} className="flex items-center justify-between gap-4 py-3"><dt className="text-mute">{k}</dt><dd className="text-right">{v}</dd></div>
+            <dl className="mt-6 grid gap-3 border-t border-line pt-5 text-[15px]">
+              {[['Days', c.days], ['For', c.who], ['Style', c.what]].map(([k, v]) => (
+                <div key={k} className="grid grid-cols-[5rem_1fr] gap-4"><dt className="text-mute">{k}</dt><dd>{v}</dd></div>
               ))}
             </dl>
-            <a href="#trial" onClick={() => pick(c.name)} className={`${btnLine} mt-6 w-full`}>Book a {c.name.toLowerCase()} trial</a>
+            <a href="#trial" onClick={() => pick(c.name)} className={`${btnLine} mt-6 w-full`}>Book {c.name.toLowerCase()} trial</a>
           </article>
         ))}
       </div>
@@ -475,19 +468,19 @@ function Gallery() {
   const step = (d: number) => setOpen((o) => (o === null ? o : (o + d + GALLERY.length) % GALLERY.length));
   const onKey = (e: RKE) => { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); };
   return (
-    <Section id="gallery" title="On the floor and on stage" intro="Photos from the studio’s Instagram. Tap a photo to enlarge it." className="bg-raised/50">
-      <ul className="grid auto-rows-[180px] grid-cols-2 gap-3 md:auto-rows-[240px] md:grid-cols-4">
+    <Section id="gallery" title="Floor and stage" intro="Photos from the studio’s Instagram. Tap a photo to enlarge it." className="bg-raised/50">
+      <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
         {GALLERY.map((g, i) => {
-          const cls = 'rv [transition-delay:var(--d)] group relative block h-full w-full overflow-hidden rounded-lg border border-white/10';
+          const cls = 'rv press [transition-delay:var(--d)] group relative block aspect-square w-full overflow-hidden rounded-xl';
           const inner = (
             <>
               <img src={g.src} alt={g.alt} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
-              <span aria-hidden className="absolute inset-x-0 bottom-0 translate-y-full bg-gradient-to-t from-black/85 to-transparent p-3 pt-8 text-left text-[13px] leading-snug text-white transition-transform duration-300 group-hover:translate-y-0 group-focus-visible:translate-y-0">{g.alt}</span>
+              <span aria-hidden className="absolute inset-x-0 bottom-0 translate-y-full bg-black/80 p-3 text-left text-[13px] leading-snug text-white transition-transform duration-300 group-hover:translate-y-0 group-focus-visible:translate-y-0">{g.alt}</span>
               {g.reel && <span className="absolute inset-0 grid place-items-center bg-black/30"><span className="grid size-14 place-items-center rounded-full bg-white"><svg viewBox="0 0 24 24" className="ml-1 size-6 fill-black" aria-hidden><path d="M8 5v14l11-7z" /></svg></span></span>}
             </>
           );
           return (
-            <li key={g.src} className={g.wide ? 'col-span-2' : ''} style={{ ['--d' as string]: `${(i % 4) * 80}ms` }}>
+            <li key={g.src} style={{ ['--d' as string]: `${(i % 3) * 80}ms` }}>
               {g.reel
                 ? <a href={g.reel} target="_blank" rel="noopener" className={cls} aria-label={`Watch on Instagram: ${g.alt}`}>{inner}</a>
                 : <button onClick={() => setOpen(i)} className={cls} aria-label={`Enlarge photo: ${g.alt}`}>{inner}</button>}
@@ -502,15 +495,15 @@ function Gallery() {
             <figcaption className="mt-3 flex items-center justify-between gap-4">
               <span className="text-sm text-white/80">{GALLERY[open].alt} <span className="text-white/50">({open + 1} of {GALLERY.length})</span></span>
               <span className="flex shrink-0 gap-2">
-                <button type="button" onClick={() => step(-1)} aria-label="Previous photo" className="grid size-11 place-items-center rounded-lg border border-white/30 hover:border-white"><svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M15 6l-6 6 6 6" /></svg></button>
-                <button type="button" onClick={() => step(1)} aria-label="Next photo" className="grid size-11 place-items-center rounded-lg border border-white/30 hover:border-white"><svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M9 6l6 6-6 6" /></svg></button>
-                <button type="button" onClick={() => setOpen(null)} className="rounded-lg bg-white px-4 text-sm font-semibold text-black">Close</button>
+                <button type="button" onClick={() => step(-1)} aria-label="Previous photo" className="press grid size-11 place-items-center rounded-lg border border-white/30 hover:border-white"><svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M15 6l-6 6 6 6" /></svg></button>
+                <button type="button" onClick={() => step(1)} aria-label="Next photo" className="press grid size-11 place-items-center rounded-lg border border-white/30 hover:border-white"><svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M9 6l6 6-6 6" /></svg></button>
+                <button type="button" onClick={() => setOpen(null)} className="press rounded-lg bg-white px-4 text-sm font-semibold text-black">Close</button>
               </span>
             </figcaption>
           </figure>
         )}
       </dialog>
-      <a href={SOCIAL.studio} target="_blank" rel="noopener" className={`${btnLine} mt-8`}><IgIcon className="size-5" /> See more on Instagram</a>
+      <a href={SOCIAL.studio} target="_blank" rel="noopener" className={`${btnLine} mt-8`}><IgIcon className="size-5" /> More on Instagram</a>
     </Section>
   );
 }
@@ -565,7 +558,7 @@ function Trial({ cls, setCls }: { cls: string; setCls: (c: string) => void }) {
 
   return (
     <Section id="trial" title="Book a trial class" intro="Fill this in and WhatsApp opens with your details ready. Press send and the studio replies with a time.">
-      <form onSubmit={submit} noValidate className="rv grid gap-5 rounded-xl border border-white/15 bg-raised p-5 md:grid-cols-2 md:p-8">
+      <form onSubmit={submit} noValidate className={`rv ${card} grid gap-5 p-6 md:grid-cols-2 md:p-8`}>
         <div><L k="student">Student name</L><input {...a('student')} value={f.student} onChange={set('student')} autoComplete="name" /><Err k="student" /></div>
         <div><L k="age">Age</L><input {...a('age')} value={f.age} onChange={set('age')} type="number" inputMode="numeric" min={3} max={80} /><Err k="age" /></div>
         <div><L k="parent">Parent name {Number(f.age) >= 18 && <span className="font-normal text-mute">(optional)</span>}</L><input {...a('parent')} value={f.parent} onChange={set('parent')} /><Err k="parent" /></div>
@@ -589,7 +582,7 @@ function Trial({ cls, setCls }: { cls: string; setCls: (c: string) => void }) {
         <div className="md:col-span-2"><L k="note">Anything we should know? <span className="font-normal text-mute">(optional)</span></L><textarea {...a('note')} rows={3} value={f.note} onChange={set('note')} className={`${input} resize-none`} /></div>
         <div className="md:col-span-2">
           <button className={`${btnRed} w-full text-lg`}><WaIcon className="size-5" /> Send on WhatsApp</button>
-          {sent && <p role="status" className="mt-3 text-center text-sm text-mute">WhatsApp opened with your details. Press send there and the studio will reply.</p>}
+          {sent && <p role="status" className="mt-3 text-sm text-mute">WhatsApp opened with your details. Press send there and the studio will reply.</p>}
         </div>
       </form>
     </Section>
@@ -600,9 +593,9 @@ function Trial({ cls, setCls }: { cls: string; setCls: (c: string) => void }) {
 
 function Visit() {
   return (
-    <Section id="visit" title="Find us in Gottigere" className="bg-raised/50">
+    <Section id="visit" title="Visit the studio" className="bg-raised/50">
       <div className="grid gap-6 md:grid-cols-2">
-        <div className="rv rounded-xl border border-line bg-black p-6 md:p-8">
+        <div className={`rv ${card} p-6 md:p-8`}>
           <h3 className="text-2xl">Address</h3>
           <p className="mt-3 text-lg">{ADDRESS.line}</p>
           <ul className="mt-4 space-y-2">
@@ -653,10 +646,24 @@ function Footer() {
   );
 }
 
+/** Phone-only WhatsApp button. It steps aside while the trial form is on screen or a field has the keyboard open, so it never covers what you type. */
 function FloatingWa() {
+  const [away, setAway] = useState(false);
+  useEffect(() => {
+    let formOnScreen = false, typing = false;
+    const sync = () => setAway(formOnScreen || typing);
+    const form = document.getElementById('trial');
+    const io = new IntersectionObserver(([e]) => { formOnScreen = e.isIntersecting; sync(); });
+    if (form) io.observe(form);
+    const isField = (t: EventTarget | null) => t instanceof HTMLElement && t.matches('input, select, textarea');
+    const focusIn = (e: FocusEvent) => { if (isField(e.target)) { typing = true; sync(); } };
+    const focusOut = (e: FocusEvent) => { if (isField(e.target)) { typing = false; sync(); } };
+    addEventListener('focusin', focusIn); addEventListener('focusout', focusOut);
+    return () => { io.disconnect(); removeEventListener('focusin', focusIn); removeEventListener('focusout', focusOut); };
+  }, []);
   return (
-    <a href={waLink(TRIAL_MSG)} target="_blank" rel="noopener" aria-label="Chat with DBeats on WhatsApp"
-      className="fixed bottom-4 right-4 z-40 flex items-center gap-2 rounded-full bg-wa px-5 py-3.5 font-semibold text-black shadow-[0_10px_30px_-10px_rgb(37_211_102/0.6)] md:hidden">
+    <a href={waLink(TRIAL_MSG)} target="_blank" rel="noopener" aria-label="Chat with DBeats on WhatsApp" aria-hidden={away || undefined} tabIndex={away ? -1 : undefined}
+      className={`press fixed bottom-4 right-4 z-40 flex items-center gap-2 rounded-full bg-wa px-5 py-3.5 font-semibold text-black shadow-[0_10px_30px_-10px_rgb(37_211_102/0.6)] transition-[translate,opacity,scale] duration-300 ease-out md:hidden ${away ? 'pointer-events-none translate-y-24 opacity-0' : ''}`}>
       <WaIcon className="size-5" /> WhatsApp
     </a>
   );

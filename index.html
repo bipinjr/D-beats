@@ -2,7 +2,7 @@
 <html lang="en-IN">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
     <!-- Demo: remove noindex (and relax public/robots.txt) once Asif approves going live -->
     <meta name="robots" content="noindex, nofollow" />
     <meta name="theme-color" content="#000000" />
@@ -21,8 +21,12 @@
     <meta property="og:image:alt" content="DBeats Dance Studio logo next to the kids' batch with trophies" />
     <meta name="twitter:card" content="summary_large_image" />
 
-    <link rel="icon" href="/images/dbeats/logo.webp" type="image/webp" />
+    <!-- App icon: just the DB mark, cropped from the logo so it reads at tab and home-screen size -->
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-title" content="DBeats" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <link rel="preload" as="image" href="/images/dbeats/logo.webp" />
     <link rel="preload" as="image" href="/images/dbeats/kids-batch-opening.webp" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />

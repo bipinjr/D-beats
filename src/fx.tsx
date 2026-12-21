@@ -58,11 +58,10 @@ export function Spectrum({ bars = 72 }: { bars?: number }) {
     d: 0.7 + Math.random() * 0.9,
     o: -Math.random() * 2,
     h: 0.25 + Math.abs(Math.sin(i / 5)) * 0.75,
-    red: Math.random() < 0.08,
   })));
   return (
     <div aria-hidden className="spectrum">
-      {seed.map((s, i) => <i key={i} className={s.red ? 'red' : ''} style={{ animationDuration: `${s.d}s`, animationDelay: `${s.o}s`, ['--h' as string]: s.h }} />)}
+      {seed.map((s, i) => <i key={i} style={{ animationDuration: `${s.d}s`, animationDelay: `${s.o}s`, ['--h' as string]: s.h }} />)}
     </div>
   );
 }
@@ -111,9 +110,9 @@ export function Deck({ photos }: { photos: { src: string; alt: string; caption: 
         return (
           <button key={p.src} type="button" onClick={next} tabIndex={pos === 0 ? 0 : -1} aria-hidden={pos !== 0}
             aria-label={pos === 0 ? 'Show the next photo' : undefined} data-pos={pos}
-            className="card absolute inset-0 overflow-hidden rounded-lg border border-white/15 bg-raised text-left" style={{ zIndex: photos.length - pos }}>
+            className="card press absolute inset-0 overflow-hidden rounded-xl bg-raised text-left" style={{ zIndex: photos.length - pos }}>
             <img src={p.src} alt={pos === 0 ? p.alt : ''} fetchPriority={i === 0 ? 'high' : undefined} loading={i === 0 ? undefined : 'lazy'} className="h-full w-full object-cover" />
-            <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent p-5 pt-16 text-sm text-white">{p.caption}</span>
+            <span className="absolute inset-x-0 bottom-0 bg-black/75 px-5 py-4 text-sm text-white">{p.caption}</span>
           </button>
         );
       })}

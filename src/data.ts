@@ -88,7 +88,7 @@ export const EVENTS = [
   {
     title: 'Little Legends Dance Championship',
     kind: 'Hosted by DBeats',
-    facts: [['Date', 'Nov 28, 2026, 9:30 AM'], ['Venue', 'DBeats Studio, Gottigere'], ['Judges', 'Shekhar Master, Ms. Manjima, Ms. Anjali']],
+    facts: [['Date', 'Saturday 28 November, 9:30 AM'], ['Venue', 'DBeats Studio, Gottigere'], ['Judges', 'Shekhar Master, Ms. Manjima, Ms. Anjali']],
     text: 'Kids competed on the DBeats floor in front of guest judges: Shekhar Master runs Gravity Dance Academy and Ms. Manjima runs Heights to High Dance Studio.',
     img: IMAGES.legends,
     href: 'https://www.instagram.com/asif_dstunner/reel/DgjjLtYuO1l/',
@@ -104,12 +104,12 @@ export const EVENTS = [
 ];
 
 export const GALLERY = [
-  { ...IMAGES.hero, wide: true },
-  { ...IMAGES.stage, wide: true },
+  IMAGES.hero,
+  IMAGES.stage,
   IMAGES.tvSet,
   IMAGES.founder,
   IMAGES.opening,
   { ...IMAGES.celebration, reel: 'https://www.instagram.com/dbeats_dance_studios/reel/DgeEoSAhxWW/' },
-] as { src: string; alt: string; wide?: boolean; reel?: string }[];
+] as { src: string; alt: string; reel?: string }[];
 
 export const BATCHES = ['Dance, 7–9 PM', 'Zumba, 7:30–8:30 PM'];
